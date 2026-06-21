@@ -25,7 +25,8 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users',
             'password' => 'required|min:8',
-            'role' => 'required|in:admin,user'
+            'role' => 'required|in:admin,buyer,seller',
+            'status' => 'required|in:approved,pending'
         ]);
 
         User::create([
@@ -33,6 +34,7 @@ class UserController extends Controller
             'email' => $request->email,
             'password' => bcrypt($request->password),
             'role' => $request->role,
+            'status' => $request->status,
         ]);
 
         return redirect()->route('dashboard.users.index')->with('success', 'User berhasil dibuat!');
@@ -52,13 +54,15 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,' . $id,
             'password' => 'nullable|min:8',
-            'role' => 'required|in:admin,user'
+            'role' => 'required|in:admin,buyer,seller',
+            'status' => 'required|in:approved,pending'
         ]);
 
         $data = [
             'name' => $request->name,
             'email' => $request->email,
             'role' => $request->role,
+            'status' => $request->status,
         ];
 
         if ($request->filled('password')) {

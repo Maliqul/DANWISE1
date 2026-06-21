@@ -1,73 +1,96 @@
 @extends('layouts.app')
 
 @section('title', 'Tokos')
-@section('page-title', 'Tokos')
+@section('page-title', 'Manajemen Toko')
 
 @section('content')
-<div class="mb-4 flex justify-between items-center">
-    <h3 class="text-lg font-semibold text-gray-800">Daftar Tokos</h3>
-    <a href="{{ route('dashboard.tokos.create') }}" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
-        <i class="fas fa-plus mr-2"></i>Tambah Toko
+<div class="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div>
+        <h3 class="text-base font-bold text-gray-900">Daftar Toko</h3>
+        <p class="text-xs text-gray-500 mt-0.5">Kelola verifikasi toko, lokasi, dan relasi pemilik</p>
+    </div>
+    <a href="{{ route('dashboard.tokos.create') }}" class="bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-lg shadow-red-600/10 hover:shadow-red-600/20 transition-all flex items-center gap-2">
+        <i class="fas fa-plus text-xs"></i>
+        <span>Tambah Toko</span>
     </a>
 </div>
 
-<div class="bg-white rounded-lg shadow overflow-hidden">
-    <table class="min-w-full divide-y divide-gray-200">
-        <thead class="bg-gray-50">
-            <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama Toko</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Pemilik</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Alamat</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
-            </tr>
-        </thead>
-        <tbody class="bg-white divide-y divide-gray-200">
-            @forelse($tokos as $toko)
-            <tr>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">#{{ $toko->id }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $toko->nama_toko }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $toko->user->name }}</td>
-                <td class="px-6 py-4 text-sm text-gray-900">{{ $toko->alamat }}</td>
-                <td class="px-6 py-4 whitespace-nowrap">
-                    @if($toko->status_verifikasi)
-                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Terverifikasi</span>
-                    @else
-                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">Belum Terverifikasi</span>
-                    @endif
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                    @if(!$toko->status_verifikasi)
-                        <form action="{{ route('dashboard.tokos.verifikasi', $toko->id) }}" method="POST" class="inline mr-2">
-                            @csrf
-                            <button type="submit" class="text-green-600 hover:text-green-900">
-                                <i class="fas fa-check"></i> Verifikasi
-                            </button>
-                        </form>
-                    @endif
-                    <a href="{{ route('dashboard.tokos.edit', $toko->id) }}" class="text-blue-600 hover:text-blue-900 mr-3">
-                        <i class="fas fa-edit"></i> Edit
-                    </a>
-                    <form action="{{ route('dashboard.tokos.destroy', $toko->id) }}" method="POST" class="inline" onsubmit="return confirm('Yakin ingin menghapus?')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="text-red-600 hover:text-red-900">
-                            <i class="fas fa-trash"></i> Hapus
-                        </button>
-                    </form>
-                </td>
-            </tr>
-            @empty
-            <tr>
-                <td colspan="6" class="px-6 py-4 text-center text-sm text-gray-500">Tidak ada data</td>
-            </tr>
-            @endforelse
-        </tbody>
-    </table>
-    <div class="px-6 py-4 border-t">
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-100">
+            <thead class="bg-gray-50/50">
+                <tr>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">ID</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Nama Toko</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Pemilik</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Alamat</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Koordinat (Lat, Lng)</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Status Verifikasi</th>
+                    <th class="px-6 py-4 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider">Aksi</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-100">
+                @forelse($tokos as $toko)
+                <tr class="hover:bg-gray-50/30 transition-colors">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">#{{ $toko->id }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $toko->nama_toko }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $toko->user->name ?? 'Pemilik Terhapus' }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">{{ $toko->alamat }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 font-mono">
+                        @if($toko->latitude && $toko->longitude)
+                            {{ number_format($toko->latitude, 5) }}, {{ number_format($toko->longitude, 5) }}
+                        @else
+                            <span class="text-gray-300 italic text-xs">Belum diatur</span>
+                        @endif
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold
+                            @if($toko->status_verifikasi) bg-emerald-50 text-emerald-800
+                            @else bg-amber-50 text-amber-800
+                            @endif">
+                            <span class="w-1.5 h-1.5 rounded-full mr-1.5 @if($toko->status_verifikasi) bg-emerald-500 @else bg-amber-500 @endif"></span>
+                            {{ $toko->status_verifikasi ? 'Terverifikasi' : 'Menunggu Verifikasi' }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-center">
+                        <div class="inline-flex items-center justify-center gap-3">
+                            @if(!$toko->status_verifikasi)
+                            <form action="{{ route('dashboard.tokos.verifikasi', $toko->id) }}" method="POST" class="inline">
+                                @csrf
+                                <button type="submit" class="text-emerald-600 hover:text-emerald-700 transition-colors flex items-center gap-1">
+                                    <i class="fas fa-check text-xs"></i> <span>Verifikasi</span>
+                                </button>
+                            </form>
+                            @endif
+                            <a href="{{ route('dashboard.tokos.edit', $toko->id) }}" class="text-gray-600 hover:text-red-600 transition-colors flex items-center gap-1">
+                                <i class="fas fa-edit text-xs"></i> <span>Edit</span>
+                            </a>
+                            <form action="{{ route('dashboard.tokos.destroy', $toko->id) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus toko ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="text-gray-400 hover:text-red-600 transition-colors flex items-center gap-1">
+                                    <i class="fas fa-trash-can text-xs"></i> <span>Hapus</span>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="7" class="px-6 py-12 text-center text-sm text-gray-400">
+                        <i class="fas fa-store text-4xl text-gray-200 mb-3 block"></i>
+                        Tidak ada data toko.
+                    </td>
+                </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+    
+    @if($tokos->hasPages())
+    <div class="px-6 py-4 border-t border-gray-100">
         {{ $tokos->links() }}
     </div>
+    @endif
 </div>
 @endsection
-

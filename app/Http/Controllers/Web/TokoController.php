@@ -27,9 +27,19 @@ class TokoController extends Controller
             'nama_toko' => 'required|string|max:255',
             'user_id' => 'required|exists:users,id',
             'alamat' => 'required|string|max:255',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
+            'status_verifikasi' => 'nullable'
         ]);
 
-        Toko::create($request->all());
+        Toko::create([
+            'nama_toko' => $request->nama_toko,
+            'user_id' => $request->user_id,
+            'alamat' => $request->alamat,
+            'latitude' => $request->latitude,
+            'longitude' => $request->longitude,
+            'status_verifikasi' => $request->has('status_verifikasi') ? 1 : 0
+        ]);
 
         return redirect()->route('dashboard.tokos.index')->with('success', 'Toko berhasil dibuat!');
     }
@@ -49,10 +59,19 @@ class TokoController extends Controller
             'nama_toko' => 'required|string|max:255',
             'user_id' => 'required|exists:users,id',
             'alamat' => 'required|string|max:255',
-            'status_verifikasi' => 'boolean'
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
+            'status_verifikasi' => 'nullable'
         ]);
 
-        $toko->update($request->all());
+        $toko->update([
+            'nama_toko' => $request->nama_toko,
+            'user_id' => $request->user_id,
+            'alamat' => $request->alamat,
+            'latitude' => $request->latitude,
+            'longitude' => $request->longitude,
+            'status_verifikasi' => $request->has('status_verifikasi') ? 1 : 0
+        ]);
 
         return redirect()->route('dashboard.tokos.index')->with('success', 'Toko berhasil diupdate!');
     }

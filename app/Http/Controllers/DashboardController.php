@@ -13,20 +13,16 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        // Sesuaikan key agar sama dengan yang dipanggil di Flutter
         $stats = [
-            'user_count'      => User::count(),
-            'toko_count'      => Toko::count(),
-            'barang_count'    => Barang::count(),
-            'transaksi_count' => Transaksi::count(),
-            'komunitas_count' => Komunitas::count(),
+            'users'      => User::count(),
+            'tokos'      => Toko::count(),
+            'barangs'    => Barang::count(),
+            'transaksis' => Transaksi::count(),
+            'komunitas'  => Komunitas::count(),
         ];
 
-        // Jika request berasal dari Flutter (API), kembalikan JSON
-        return response()->json([
-            'success' => true,
-            'message' => 'Statistik DanWise berhasil dimuat',
-            'data'    => $stats
-        ], 200);
+        $recent_transaksis = Transaksi::with(['user', 'barang'])->latest()->take(5)->get();
+
+        return view('dashboard.index', compact('stats', 'recent_transaksis'));
     }
 }

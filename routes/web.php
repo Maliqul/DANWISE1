@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Web\UserController;
 use App\Http\Controllers\Web\TokoController;
@@ -15,19 +16,19 @@ use App\Http\Controllers\Web\Buyer\BuyerProfileController;
 use Illuminate\Support\Facades\Auth;
 
 Route::get('/', function () {
-    return view('welcome');
+    if (Auth::check() && Auth::user()->role === 'admin') {
+        return redirect()->route('dashboard.index');
+    }
+    return redirect()->route('login');
 });
 
-// Auth Routes
-Route::post('/logout', function () {
-    Auth::logout();
-    request()->session()->invalidate();
-    request()->session()->regenerateToken();
-    return redirect('/');
-})->name('logout')->middleware('auth');
+// Auth Routes (Session-based)
+Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [LoginController::class, 'login']);
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
 
-// Dashboard Routes (Admin)
-Route::prefix('dashboard')->name('dashboard.')->group(function () {
+// Dashboard Routes (Admin) - Protected by auth middleware
+Route::prefix('dashboard')->name('dashboard.')->middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('index');
     
     Route::resource('users', UserController::class);
