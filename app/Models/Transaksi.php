@@ -8,10 +8,10 @@ class Transaksi extends Model
 {
     protected $fillable = [
         'user_id',
-        'barang_id',
-        'jumlah',
+        'toko_id',
         'total_harga',
-        'status'
+        'status',
+        'bukti_pembayaran'
     ];
 
     // RELASI
@@ -20,8 +20,13 @@ class Transaksi extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function barang()
+    public function toko()
     {
-        return $this->belongsTo(Barang::class);
+        return $this->belongsTo(Toko::class);
+    }
+
+    public function details()
+    {
+        return $this->hasMany(TransaksiDetail::class);
     }
 }

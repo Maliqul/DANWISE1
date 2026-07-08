@@ -42,7 +42,7 @@ class BuyerDashboardController extends Controller
             ];
 
             $recent_transactions = Transaksi::where('user_id', $user->id)
-                ->with(['barang.toko'])
+                ->with(['toko', 'details.barang'])
                 ->latest()
                 ->take(5)
                 ->get();

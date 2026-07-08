@@ -9,10 +9,12 @@
         <h3 class="text-base font-bold text-gray-900">Daftar Toko</h3>
         <p class="text-xs text-gray-500 mt-0.5">Kelola verifikasi toko, lokasi, dan relasi pemilik</p>
     </div>
+    @if(Auth::user()->role !== 'admin')
     <a href="{{ route('dashboard.tokos.create') }}" class="bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-lg shadow-red-600/10 hover:shadow-red-600/20 transition-all flex items-center gap-2">
         <i class="fas fa-plus text-xs"></i>
         <span>Tambah Toko</span>
     </a>
+    @endif
 </div>
 
 <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
@@ -62,6 +64,8 @@
                                 </button>
                             </form>
                             @endif
+                            
+                            @if(Auth::user()->role !== 'admin')
                             <a href="{{ route('dashboard.tokos.edit', $toko->id) }}" class="text-gray-600 hover:text-red-600 transition-colors flex items-center gap-1">
                                 <i class="fas fa-edit text-xs"></i> <span>Edit</span>
                             </a>
@@ -72,6 +76,9 @@
                                     <i class="fas fa-trash-can text-xs"></i> <span>Hapus</span>
                                 </button>
                             </form>
+                            @else
+                            <span class="text-gray-400 text-xs italic">Hanya Pengawas</span>
+                            @endif
                         </div>
                     </td>
                 </tr>

@@ -9,6 +9,7 @@
         <h3 class="text-base font-bold text-gray-900">Daftar Barang / Produk</h3>
         <p class="text-xs text-gray-500 mt-0.5">Kelola data katalog produk, stok, harga, dan gambar barang</p>
     </div>
+    {{-- Admin DAN Komunitas bisa tambah barang --}}
     <a href="{{ route('dashboard.barangs.create') }}" class="bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-lg shadow-red-600/10 hover:shadow-red-600/20 transition-all flex items-center gap-2">
         <i class="fas fa-plus text-xs"></i>
         <span>Tambah Barang</span>
@@ -55,21 +56,23 @@
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">
                         Rp {{ number_format($barang->harga, 0, ',', '.') }}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        {{-- LOGIKA STOK: lebih dari 10 = normal, 1-10 = menipis (warning), 0 = habis (bahaya) --}}
                         @if($barang->stok > 10)
-                            <span class="text-gray-900">{{ $barang->stok }} pcs</span>
+                            <span class="font-semibold text-gray-900">{{ $barang->stok }} pcs</span>
                         @elseif($barang->stok > 0)
-                            <span class="text-amber-600 font-semibold bg-amber-50 px-2 py-0.5 rounded-lg text-xs">{{ $barang->stok }} pcs (Tipis)</span>
+                            <span class="font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg text-xs">⚠ {{ $barang->stok }} pcs (Stok Menipis!)</span>
                         @else
-                            <span class="text-red-600 font-semibold bg-red-50 px-2 py-0.5 rounded-lg text-xs">Habis</span>
+                            <span class="font-bold text-red-700 bg-red-50 border border-red-200 px-2.5 py-1 rounded-lg text-xs">✗ Stok Habis!</span>
                         @endif
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-center">
                         <div class="inline-flex items-center justify-center gap-3">
+                            {{-- Admin dan Komunitas keduanya boleh edit dan hapus barang --}}
                             <a href="{{ route('dashboard.barangs.edit', $barang->id) }}" class="text-gray-600 hover:text-red-600 transition-colors flex items-center gap-1">
                                 <i class="fas fa-edit text-xs"></i> <span>Edit</span>
                             </a>
-                            <form action="{{ route('dashboard.barangs.destroy', $barang->id) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus barang ini?')">
+                            <form action="{{ route('dashboard.barangs.destroy', $barang->id) }}" method="POST" class="inline" onsubmit="return confirm('Hapus barang &quot;{{ $barang->nama_barang }}&quot;? Tindakan ini tidak bisa dibatalkan.')">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="text-gray-400 hover:text-red-600 transition-colors flex items-center gap-1">

@@ -8,6 +8,8 @@ use App\Http\Controllers\API\TransaksiController;
 use App\Http\Controllers\API\KomunitasController;
 use App\Http\Controllers\API\DashboardAdminController;
 use App\Http\Controllers\API\AuthController;
+use App\Http\Controllers\API\ProfileController;
+use App\Http\Controllers\API\UploadController;
 use App\Http\Controllers\API\BuyerProfileController;
 use App\Http\Controllers\API\BuyerDashboardController;
 use App\Http\Controllers\API\BuyerTokoController;
@@ -15,6 +17,10 @@ use App\Http\Controllers\API\BuyerProductController;
 use App\Http\Controllers\API\CartController;
 use App\Http\Controllers\API\CheckoutController;
 use App\Http\Controllers\API\BuyerTransactionController;
+use App\Http\Controllers\API\SellerDashboardController;
+use App\Http\Controllers\API\SellerProductController;
+use App\Http\Controllers\API\SellerOrderController;
+use App\Http\Controllers\API\SellerQrisController;
 
 /*
 |--------------------------------------------------------------------------
@@ -39,56 +45,86 @@ Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
 // ============================================
-// PROTECTED ROUTES (Authentication + Approval Required)
+// AUTHENTICATED ROUTES (Sanctum token + akun approved)
+// Dipakai bersama oleh buyer & seller (profile, upload gambar generik).
 // ============================================
+Route::middleware(['auth:sanctum', 'approved'])->group(function () {
+    Route::get('/profile', [ProfileController::class, 'show']);
+    Route::put('/profile', [ProfileController::class, 'update']);
+    Route::post('/upload', [UploadController::class, 'store']);
+});
 
 // ============================================
-// BUYER ROUTES - TEMPORARY: No authentication for testing
+// BUYER ROUTES (Authenticated + Approved)
 // ============================================
-Route::prefix('buyer')->group(function () {
+Route::middleware(['auth:sanctum', 'approved'])->prefix('buyer')->group(function () {
     // Dashboard
     Route::get('/dashboard', [BuyerDashboardController::class, 'index']);
-    
+
     // Profile
     Route::get('/profile', [BuyerProfileController::class, 'show']);
     Route::put('/profile', [BuyerProfileController::class, 'update']);
-    
+
     // Toko (Location-based)
     Route::get('/tokos', [BuyerTokoController::class, 'index']);
     Route::get('/tokos/nearby', [BuyerTokoController::class, 'nearby']);
     Route::get('/tokos/{id}', [BuyerTokoController::class, 'show']);
-    
+
     // Produk
-    Route::get('/products/{id}', [BuyerProductController::class, 'show']);
-    Route::get('/products/store/{tokoId}', [BuyerProductController::class, 'byStore']);
+    Route::get('/products', [BuyerProductController::class, 'index']);
     Route::get('/products/search', [BuyerProductController::class, 'search']);
-    
+    Route::get('/products/store/{tokoId}', [BuyerProductController::class, 'byStore']);
+    Route::get('/products/{id}', [BuyerProductController::class, 'show']);
+
     // Keranjang
     Route::get('/cart', [CartController::class, 'index']);
     Route::post('/cart', [CartController::class, 'store']);
     Route::put('/cart/{id}', [CartController::class, 'update']);
     Route::delete('/cart/{id}', [CartController::class, 'destroy']);
     Route::delete('/cart', [CartController::class, 'clear']);
-    
+
     // Checkout & Pembayaran
     Route::post('/checkout', [CheckoutController::class, 'store']);
     Route::post('/checkout/direct', [CheckoutController::class, 'directPurchase']);
-    
+
     // Transaksi
     Route::get('/transactions', [BuyerTransactionController::class, 'index']);
     Route::get('/transactions/{id}', [BuyerTransactionController::class, 'show']);
+    Route::get('/transactions/{id}/payment', [BuyerTransactionController::class, 'payment']);
+    Route::post('/transactions/{id}/confirm-payment', [BuyerTransactionController::class, 'confirmPayment']);
+    Route::post('/transactions/{id}/upload-bukti', [BuyerTransactionController::class, 'uploadBuktiPembayaran']);
 });
 
-// DASHBOARD (Protected)
- {
-    Route::get('/dashboard', [DashboardAdminController::class, 'index']);
-};
+// ============================================
+// SELLER ROUTES (Authenticated + Approved)
+// ============================================
+Route::middleware(['auth:sanctum', 'approved'])->prefix('seller')->group(function () {
+    Route::get('/dashboard', [SellerDashboardController::class, 'index']);
 
-// RESOURCE (Protected - untuk admin/seller, bisa ditambah middleware role nanti)
- {
+    Route::get('/products', [SellerProductController::class, 'index']);
+    Route::post('/products', [SellerProductController::class, 'store']);
+    Route::put('/products/{id}', [SellerProductController::class, 'update']);
+    Route::delete('/products/{id}', [SellerProductController::class, 'destroy']);
+
+    Route::get('/orders', [SellerOrderController::class, 'index']);
+    Route::post('/orders/{id}/accept', [SellerOrderController::class, 'accept']);
+    Route::post('/orders/{id}/reject', [SellerOrderController::class, 'reject']);
+    Route::post('/orders/{id}/complete', [SellerOrderController::class, 'complete']);
+
+    Route::get('/qris', [SellerQrisController::class, 'show']);
+    Route::post('/qris', [SellerQrisController::class, 'store']);
+    Route::delete('/qris', [SellerQrisController::class, 'destroy']);
+});
+
+// ============================================
+// ADMIN ROUTES (Authenticated + Admin role)
+// ============================================
+Route::middleware(['auth:sanctum', 'admin'])->group(function () {
+    Route::get('/dashboard', [DashboardAdminController::class, 'index']);
+
     Route::apiResource('users', UserController::class);
     Route::apiResource('tokos', TokoController::class);
     Route::apiResource('barangs', BarangController::class);
     Route::apiResource('transaksis', TransaksiController::class);
     Route::apiResource('komunitas', KomunitasController::class);
-};
+});

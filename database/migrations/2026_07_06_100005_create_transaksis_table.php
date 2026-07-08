@@ -4,26 +4,17 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
+        // Unified orders table mapped to transaksis
         Schema::create('transaksis', function (Blueprint $table) {
             $table->id();
-
-            $table->foreignId('user_id')
-                ->constrained()
-                ->cascadeOnDelete();
-
-            $table->foreignId('barang_id')
-                ->constrained()
-                ->cascadeOnDelete();
-
-            $table->integer('jumlah');
-
+            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete(); // Buyer
+            $table->foreignId('toko_id')->constrained('tokos')->cascadeOnDelete(); // Seller Shop
             $table->bigInteger('total_harga');
-
-            $table->string('status')->default('pending');
-
+            $table->enum('status', ['pending', 'paid', 'proses', 'selesai', 'cancelled'])->default('pending');
             $table->timestamps();
         });
     }

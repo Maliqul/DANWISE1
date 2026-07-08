@@ -36,5 +36,15 @@ class UserSeeder extends Seeder
             'role' => 'buyer',
             'status' => 'pending',
         ]);
+
+        // KODINGAN INI UNTUK SEEDER USER DENGAN ROLE KOMUNITAS
+        User::create([
+            'name' => 'Community Officer',
+            'email' => 'komunitas@mail.com',
+            'password' => Hash::make('password'),
+            'role' => 'komunitas',
+            'status' => 'approved',
+            'komunitas_id' => 1, // Terkait dengan Komunitas Programmer
+        ]);
     }
 }

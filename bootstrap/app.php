@@ -13,7 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
-            'approved' => \App\Http\Middleware\EnsureUserApproved::class,
+            'approved'  => \App\Http\Middleware\EnsureUserApproved::class,
+            'komunitas' => \App\Http\Middleware\IsKomunitas::class,
+            'admin'     => \App\Http\Middleware\IsAdmin::class,  // Hanya Admin Pusat
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

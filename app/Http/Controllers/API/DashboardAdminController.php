@@ -19,7 +19,7 @@ class DashboardAdminController extends Controller
             'barangs' => Barang::count(),
             'transaksis' => Transaksi::count(),
             'komunitas' => Komunitas::count(),
-            'recent_transaksis' => Transaksi::with(['user', 'barang'])->latest()->take(5)->get(),
+            'recent_transaksis' => Transaksi::with(['user', 'toko', 'details.barang'])->latest()->take(5)->get(),
         ]);
     }
 }

@@ -29,7 +29,7 @@ class BuyerTransactionController extends Controller
             ];
         } else {
             $query = Transaksi::where('user_id', $user->id)
-                ->with(['barang.toko.user']);
+                ->with(['toko.user', 'details.barang']);
 
             if ($request->has('status')) {
                 $query->where('status', $request->status);
@@ -52,7 +52,7 @@ class BuyerTransactionController extends Controller
         $user = Auth::user();
         
         $transaction = Transaksi::where('user_id', $user->id)
-            ->with(['barang.toko.user'])
+            ->with(['toko.user', 'details.barang'])
             ->findOrFail($id);
 
         return view('buyer.transactions.show', compact('transaction'));
@@ -79,19 +79,38 @@ class BuyerTransactionController extends Controller
 
         DB::beginTransaction();
         try {
-            foreach ($carts as $cart) {
-                $totalHarga = $cart->jumlah * $cart->barang->harga;
+            // KODINGAN INI UNTUK PENGELOMPOKAN CHECKOUT PER TOKO
+            $groupedCarts = $carts->groupBy(function ($cart) {
+                return $cart->barang->toko_id;
+            });
 
-                Transaksi::create([
+            foreach ($groupedCarts as $tokoId => $cartItems) {
+                $totalHargaToko = 0;
+                foreach ($cartItems as $cart) {
+                    $totalHargaToko += $cart->jumlah * $cart->barang->harga;
+                }
+
+                // KODINGAN INI MEMBUAT TRANSAKSI MASTER/INVOICE INDUK
+                $transaksi = Transaksi::create([
                     'user_id' => $user->id,
-                    'barang_id' => $cart->barang_id,
-                    'jumlah' => $cart->jumlah,
-                    'total_harga' => $totalHarga,
+                    'toko_id' => $tokoId,
+                    'total_harga' => $totalHargaToko,
                     'status' => 'pending',
+                    'bukti_pembayaran' => null
                 ]);
 
-                $cart->barang->decrement('stok', $cart->jumlah);
-                $cart->delete();
+                foreach ($cartItems as $cart) {
+                    // KODINGAN INI UNTUK RINCIAN DARI INVOICE TERSEBUT
+                    \App\Models\TransaksiDetail::create([
+                        'transaksi_id' => $transaksi->id,
+                        'barang_id' => $cart->barang_id,
+                        'jumlah' => $cart->jumlah,
+                        'harga_satuan' => $cart->barang->harga
+                    ]);
+
+                    $cart->barang->decrement('stok', $cart->jumlah);
+                    $cart->delete();
+                }
             }
 
             DB::commit();

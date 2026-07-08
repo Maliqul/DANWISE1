@@ -11,12 +11,16 @@ class KomunitasSeeder extends Seeder
     {
         Komunitas::create([
             'nama_komunitas' => 'Komunitas Programmer',
-            'deskripsi' => 'Belajar Laravel & API'
+            'ketua' => 'Andi Wijaya',
+            'deskripsi' => 'Belajar Laravel & API',
+            'sk_organisasi' => 'sk_organisasi/seeder_placeholder.pdf'
         ]);
 
         Komunitas::create([
             'nama_komunitas' => 'Komunitas UMKM',
-            'deskripsi' => 'Diskusi bisnis dan jual beli'
+            'ketua' => 'Siti Aminah',
+            'deskripsi' => 'Diskusi bisnis dan jual beli',
+            'sk_organisasi' => 'sk_organisasi/seeder_placeholder.pdf'
         ]);
     }
 }

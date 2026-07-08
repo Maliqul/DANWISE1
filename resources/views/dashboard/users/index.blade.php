@@ -23,7 +23,7 @@
                     <th class="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">ID</th>
                     <th class="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Nama</th>
                     <th class="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Email</th>
-                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Role</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Role & Afiliasi</th>
                     <th class="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">Status</th>
                     <th class="px-6 py-4 text-center text-xs font-semibold text-gray-400 uppercase tracking-wider">Aksi</th>
                 </tr>
@@ -35,20 +35,35 @@
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $user->name }}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $user->email }}</td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold
-                            @if($user->role == 'admin') bg-red-50 text-red-800
-                            @elseif($user->role == 'seller') bg-blue-50 text-blue-800
-                            @else bg-gray-50 text-gray-700
-                            @endif">
-                            {{ ucfirst($user->role) }}
-                        </span>
+                        <div class="flex flex-col gap-1 items-start">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold
+                                @if($user->role == 'admin') bg-red-50 text-red-800
+                                @elseif($user->role == 'seller') bg-blue-50 text-blue-800
+                                @elseif($user->role == 'komunitas') bg-purple-50 text-purple-800
+                                @else bg-gray-50 text-gray-700
+                                @endif">
+                                {{ ucfirst($user->role) }}
+                            </span>
+                            @if($user->isSeller())
+                                @if($user->isSellerIndependent())
+                                    <span class="text-[10px] text-gray-500 font-semibold"><i class="fas fa-user text-gray-400"></i> Independent</span>
+                                @else
+                                    <span class="text-[10px] text-purple-600 font-semibold"><i class="fas fa-users text-purple-400"></i> Kom: {{ $user->komunitas->nama_komunitas ?? 'Unknown' }}</span>
+                                @endif
+                            @endif
+                        </div>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                         <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold
-                            @if($user->status == 'approved') bg-emerald-50 text-emerald-800
+                            @if($user->status === 'approved') bg-emerald-50 text-emerald-800
+                            @elseif($user->status === 'rejected') bg-rose-50 text-rose-800
                             @else bg-amber-50 text-amber-800
                             @endif">
-                            <span class="w-1.5 h-1.5 rounded-full mr-1.5 @if($user->status == 'approved') bg-emerald-500 @else bg-amber-500 @endif"></span>
+                            <span class="w-1.5 h-1.5 rounded-full mr-1.5 
+                                @if($user->status === 'approved') bg-emerald-500 
+                                @elseif($user->status === 'rejected') bg-rose-500
+                                @else bg-amber-500 
+                                @endif"></span>
                             {{ ucfirst($user->status) }}
                         </span>
                     </td>

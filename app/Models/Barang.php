@@ -12,7 +12,9 @@ class Barang extends Model
         'toko_id',
         'deskripsi',
         'stok',
-        'gambar'
+        'kategori',
+        'gambar',
+        'is_published'
     ];
 
     // RELASI

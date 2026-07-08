@@ -15,7 +15,7 @@ class TransaksiController extends Controller
     public function index()
     {
         return TransaksiResource::collection(
-            Transaksi::with(['user', 'barang'])->get()
+            Transaksi::with(['user', 'toko', 'details.barang'])->get()
          );
     }
 
@@ -25,17 +25,34 @@ class TransaksiController extends Controller
             'user_id' => 'required|exists:users,id',
             'barang_id' => 'required|exists:barangs,id',
             'jumlah' => 'required|integer|min:1',
-            'total_harga' => 'required|numeric|min:0',
-            'status' => 'nullable|in:pending,completed,cancelled'
+            'status' => 'nullable|in:pending,completed,cancelled,menunggu_verifikasi,proses,selesai,batal'
         ]);
 
-        $transaksi = Transaksi::create($request->all());
+        $barang = Barang::findOrFail($request->barang_id);
+        $total_harga = $barang->harga * $request->jumlah;
+
+        $transaksi = Transaksi::create([
+            'user_id' => $request->user_id,
+            'toko_id' => $barang->toko_id,
+            'total_harga' => $total_harga,
+            'status' => $request->status ?? 'pending',
+            'bukti_pembayaran' => null
+        ]);
+
+        \App\Models\TransaksiDetail::create([
+            'transaksi_id' => $transaksi->id,
+            'barang_id' => $barang->id,
+            'jumlah' => $request->jumlah,
+            'harga_satuan' => $barang->harga
+        ]);
+
+        $transaksi->load(['user', 'toko', 'details.barang']);
         return new TransaksiResource($transaksi);
     }
 
     public function show($id)
     {
-        $transaksi = Transaksi::with(['user', 'barang'])->findOrFail($id);
+        $transaksi = Transaksi::with(['user', 'toko', 'details.barang'])->findOrFail($id);
         return new TransaksiResource($transaksi);
     }
 
@@ -44,12 +61,12 @@ class TransaksiController extends Controller
         $transaksi = Transaksi::findOrFail($id);
 
         $request->validate([
-            'jumlah' => 'sometimes|integer|min:1',
-            'total_harga' => 'sometimes|numeric|min:0',
-            'status' => 'sometimes|in:pending,completed,cancelled'
+            'status' => 'sometimes|in:pending,completed,cancelled,menunggu_verifikasi,proses,selesai,batal'
         ]);
 
         $transaksi->update($request->all());
+        
+        $transaksi->load(['user', 'toko', 'details.barang']);
         return new TransaksiResource($transaksi);
     }
 

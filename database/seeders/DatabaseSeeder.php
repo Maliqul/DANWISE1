@@ -8,12 +8,9 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Memanggil seeder tunggal yang sudah terintegrasi
         $this->call([
-            UserSeeder::class,
-            TokoSeeder::class,
-            BarangSeeder::class,
-            KomunitasSeeder::class,
-            TransaksiSeeder::class,
+            DanwiseSeeder::class,
         ]);
     }
 }

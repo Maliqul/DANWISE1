@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\Cart;
 use App\Models\Transaksi;
+use App\Models\TransaksiDetail;
 use App\Models\Barang;
 
 class CheckoutController extends Controller
@@ -15,8 +16,9 @@ class CheckoutController extends Controller
     /**
      * Process checkout and create transactions
      * 
-     * Membuat transaksi dari item di keranjang.
-     * Setiap item di keranjang akan menjadi transaksi terpisah.
+     * KODINGAN INI UNTUK PROSES CHECKOUT KERANJANG BELANJA
+     * Mengelompokkan item berdasarkan Toko, membuat satu invoice (Transaksi) per Toko,
+     * dan memasukkan item ke detail transaksi (TransaksiDetail).
      * 
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
@@ -25,7 +27,7 @@ class CheckoutController extends Controller
     {
         $user = Auth::user();
         
-        // Get all cart items
+        // Ambil semua item di keranjang beserta data barang
         $carts = Cart::where('user_id', $user->id)
             ->with('barang')
             ->get();
@@ -37,7 +39,7 @@ class CheckoutController extends Controller
             ], 400);
         }
 
-        // Validate stock availability
+        // Validasi ketersediaan stok untuk semua barang di keranjang
         foreach ($carts as $cart) {
             if ($cart->barang->stok < $cart->jumlah) {
                 return response()->json([
@@ -52,27 +54,45 @@ class CheckoutController extends Controller
             $transactions = [];
             $totalAll = 0;
 
-            foreach ($carts as $cart) {
-                // Calculate total price
-                $totalHarga = $cart->jumlah * $cart->barang->harga;
-                $totalAll += $totalHarga;
+            // Kelompokkan item belanja berdasarkan toko_id
+            $groupedCarts = $carts->groupBy(function ($cart) {
+                return $cart->barang->toko_id;
+            });
 
-                // Create transaction
+            foreach ($groupedCarts as $tokoId => $cartItems) {
+                $totalHargaToko = 0;
+                foreach ($cartItems as $cart) {
+                    $totalHargaToko += $cart->jumlah * $cart->barang->harga;
+                }
+                $totalAll += $totalHargaToko;
+
+                // KODINGAN INI UNTUK MEMBUAT NOTA/INVOICE INDUK PER TOKO
                 $transaksi = Transaksi::create([
                     'user_id' => $user->id,
-                    'barang_id' => $cart->barang_id,
-                    'jumlah' => $cart->jumlah,
-                    'total_harga' => $totalHarga,
-                    'status' => 'pending', // Status awal pending, bisa diupdate oleh admin
+                    'toko_id' => $tokoId,
+                    'total_harga' => $totalHargaToko,
+                    'status' => 'pending',
+                    'bukti_pembayaran' => null
                 ]);
 
-                // Reduce stock
-                $cart->barang->decrement('stok', $cart->jumlah);
+                // Simpan rincian barang ke tabel anak (transaksi_details)
+                foreach ($cartItems as $cart) {
+                    TransaksiDetail::create([
+                        'transaksi_id' => $transaksi->id,
+                        'barang_id' => $cart->barang_id,
+                        'jumlah' => $cart->jumlah,
+                        'harga_satuan' => $cart->barang->harga,
+                    ]);
 
-                // Delete cart item
-                $cart->delete();
+                    // Kurangi stok barang
+                    $cart->barang->decrement('stok', $cart->jumlah);
 
-                $transaksi->load('barang.toko');
+                    // Hapus dari keranjang belanja
+                    $cart->delete();
+                }
+
+                // Muat relasi toko dan detail barang untuk respon API
+                $transaksi->load(['toko', 'details.barang']);
                 $transactions[] = $transaksi;
             }
 
@@ -101,7 +121,8 @@ class CheckoutController extends Controller
     /**
      * Checkout single item (direct purchase)
      * 
-     * Membeli produk langsung tanpa menambahkan ke keranjang terlebih dahulu.
+     * KODINGAN INI UNTUK PEMBELIAN LANGSUNG TANPA MASUK KERANJANG
+     * Membuat satu invoice induk dan satu baris detail barang.
      * 
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
@@ -116,7 +137,7 @@ class CheckoutController extends Controller
         $user = Auth::user();
         $barang = Barang::findOrFail($request->barang_id);
 
-        // Check stock availability
+        // Cek ketersediaan stok
         if ($barang->stok < $request->jumlah) {
             return response()->json([
                 'success' => false,
@@ -128,21 +149,29 @@ class CheckoutController extends Controller
         try {
             $totalHarga = $request->jumlah * $barang->harga;
 
-            // Create transaction
+            // KODINGAN INI UNTUK MEMBUAT NOTA INDUK
             $transaksi = Transaksi::create([
                 'user_id' => $user->id,
-                'barang_id' => $request->barang_id,
-                'jumlah' => $request->jumlah,
+                'toko_id' => $barang->toko_id,
                 'total_harga' => $totalHarga,
                 'status' => 'pending',
+                'bukti_pembayaran' => null
             ]);
 
-            // Reduce stock
+            // KODINGAN INI UNTUK RINCIAN DETAIL BARANG DI NOTA TERSEBUT
+            TransaksiDetail::create([
+                'transaksi_id' => $transaksi->id,
+                'barang_id' => $barang->id,
+                'jumlah' => $request->jumlah,
+                'harga_satuan' => $barang->harga,
+            ]);
+
+            // Kurangi stok barang
             $barang->decrement('stok', $request->jumlah);
 
             DB::commit();
 
-            $transaksi->load('barang.toko');
+            $transaksi->load(['toko', 'details.barang']);
 
             return response()->json([
                 'success' => true,

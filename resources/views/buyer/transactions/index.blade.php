@@ -60,9 +60,17 @@
                 @forelse($transactions as $transaction)
                 <tr>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">#{{ $transaction->id }}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $transaction->barang->nama_barang }}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $transaction->barang->toko->nama_toko }}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $transaction->jumlah }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900">
+                        @if($transaction->details && $transaction->details->count() > 0)
+                            @foreach($transaction->details as $detail)
+                                <div>{{ $detail->barang->nama_barang ?? 'Barang Terhapus' }}</div>
+                            @endforeach
+                        @else
+                            <span class="text-xs text-gray-400 italic">Tidak ada detail</span>
+                        @endif
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $transaction->toko->nama_toko ?? '-' }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $transaction->details ? $transaction->details->sum('jumlah') : 0 }}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                         Rp {{ number_format($transaction->total_harga, 0, ',', '.') }}
                     </td>

@@ -8,6 +8,20 @@ class Komunitas extends Model
 {
     protected $fillable = [
         'nama_komunitas',
-        'deskripsi'
+        'ketua',
+        'deskripsi',
+        'logo',
+        'banner',
+        'sk_organisasi'
     ];
+
+    public function users()
+    {
+        return $this->hasMany(User::class);
+    }
+
+    public function tokos()
+    {
+        return $this->hasMany(Toko::class);
+    }
 }

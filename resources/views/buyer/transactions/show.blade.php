@@ -38,23 +38,27 @@
 
         <div>
             <h3 class="text-lg font-semibold text-gray-800 mb-4">Detail Produk</h3>
-            <div class="space-y-3">
-                <div>
-                    <p class="text-sm text-gray-500">Nama Produk</p>
-                    <p class="font-medium text-gray-900">{{ $transaction->barang->nama_barang }}</p>
-                </div>
+            <div class="space-y-4">
                 <div>
                     <p class="text-sm text-gray-500">Toko</p>
-                    <p class="font-medium text-gray-900">{{ $transaction->barang->toko->nama_toko }}</p>
+                    <p class="font-medium text-gray-900">{{ $transaction->toko->nama_toko ?? '-' }}</p>
                 </div>
-                <div>
-                    <p class="text-sm text-gray-500">Harga Satuan</p>
-                    <p class="font-medium text-gray-900">Rp {{ number_format($transaction->barang->harga, 0, ',', '.') }}</p>
+                
+                <div class="border-t pt-3">
+                    <p class="text-sm text-gray-500 mb-2">Daftar Barang</p>
+                    <div class="divide-y divide-gray-100">
+                        @foreach($transaction->details as $detail)
+                            <div class="py-2 flex justify-between text-sm">
+                                <div>
+                                    <p class="font-medium text-gray-900">{{ $detail->barang->nama_barang ?? 'Barang Terhapus' }}</p>
+                                    <p class="text-xs text-gray-500">Rp {{ number_format($detail->harga_satuan, 0, ',', '.') }} x {{ $detail->jumlah }}</p>
+                                </div>
+                                <span class="font-semibold text-gray-900">Rp {{ number_format($detail->harga_satuan * $detail->jumlah, 0, ',', '.') }}</span>
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
-                <div>
-                    <p class="text-sm text-gray-500">Jumlah</p>
-                    <p class="font-medium text-gray-900">{{ $transaction->jumlah }} unit</p>
-                </div>
+
                 <div class="pt-3 border-t">
                     <p class="text-sm text-gray-500">Total Harga</p>
                     <p class="text-2xl font-bold text-blue-600">Rp {{ number_format($transaction->total_harga, 0, ',', '.') }}</p>

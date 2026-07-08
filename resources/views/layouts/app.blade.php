@@ -11,89 +11,127 @@
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #fcf8f8;
+            background-color: #f8fafc;
         }
-        .sidebar-gradient {
-            background: linear-gradient(180deg, #991b1b 0%, #7f1d1d 100%);
+        .sidebar-light {
+            background-color: #ffffff;
+            border-right: 1px solid #e2e8f0;
         }
         .glass-header {
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(8px);
-            border-bottom: 1px solid rgba(239, 68, 68, 0.1);
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #e2e8f0;
+        }
+        /* Custom Scrollbar for sidebar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
         }
     </style>
 </head>
 <body class="text-gray-800 antialiased">
     <div class="min-h-screen flex">
         <!-- Sidebar -->
-        <aside class="w-64 sidebar-gradient text-white flex flex-col shadow-2xl z-20">
-            <!-- Brand -->
-            <div class="p-6 border-b border-red-700/50 flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-white text-red-700 flex items-center justify-center font-bold text-xl shadow-lg">
-                    <i class="fas fa-shield-halved"></i>
-                </div>
-                <div>
-                    <h1 class="font-bold text-lg leading-tight tracking-tight">Danwise</h1>
-                    <span class="text-xs text-red-200/80 tracking-widest uppercase">Admin Portal</span>
+        <aside class="w-64 sidebar-light text-gray-700 flex flex-col z-20">
+            <!-- Brand / Logo Danwise -->
+            <div class="p-5 border-b border-gray-100 bg-white">
+                <div class="flex items-center gap-3">
+                    <!-- Logo burung hantu Danwise (SVG inline) -->
+                    <div class="w-10 h-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center flex-shrink-0">
+                        <svg viewBox="0 0 100 100" width="28" height="28" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#dc2626" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="50" cy="50" r="44" stroke-width="2.5" stroke="#fca5a5"/>
+                            <ellipse cx="50" cy="58" rx="19" ry="22" stroke-width="2.5" fill="#fef2f2"/>
+                            <ellipse cx="50" cy="37" rx="15" ry="13" stroke-width="2.5" fill="#fef2f2"/>
+                            <circle cx="43.5" cy="35" r="4.5" stroke-width="2"/><circle cx="43.5" cy="35" r="2" fill="#dc2626" stroke="none"/>
+                            <circle cx="56.5" cy="35" r="4.5" stroke-width="2"/><circle cx="56.5" cy="35" r="2" fill="#dc2626" stroke="none"/>
+                            <path d="M47 41 L50 44 L53 41" stroke-width="2"/>
+                            <polygon points="50,18 51.4,22 55.5,22 52.2,24.5 53.5,28.5 50,26 46.5,28.5 47.8,24.5 44.5,22 48.6,22" fill="#dc2626" stroke="none"/>
+                            <path d="M31 57 Q23 51 26 44 Q33 50 38 55" stroke-width="2" fill="#fef2f2"/>
+                            <path d="M69 57 Q77 51 74 44 Q67 50 62 55" stroke-width="2" fill="#fef2f2"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="font-black text-base tracking-widest uppercase leading-tight text-gray-900">DANWISE</h1>
+                        <span class="text-[10px] text-red-600 font-bold tracking-wider uppercase">Admin Portal</span>
+                    </div>
                 </div>
             </div>
 
             <!-- Navigation Links -->
-            <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+            <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto bg-white">
                 <a href="{{ route('dashboard.index') }}" 
-                   class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('dashboard.index') ? 'bg-white text-red-800 font-semibold shadow-lg shadow-red-900/20' : 'text-red-100 hover:bg-white/10' }}">
-                    <i class="fas fa-chart-line mr-3 text-lg {{ request()->routeIs('dashboard.index') ? 'text-red-700' : 'text-red-200 group-hover:text-white' }}"></i> 
+                   class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('dashboard.index') ? 'bg-red-50 text-red-700 font-bold shadow-sm border border-red-100' : 'text-gray-600 hover:bg-gray-50 hover:text-red-600' }}">
+                    <i class="fas fa-chart-line mr-3 text-lg {{ request()->routeIs('dashboard.index') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i> 
                     <span>Dashboard</span>
                 </a>
                 
+                @if(Auth::user()->role === 'admin')
                 <a href="{{ route('dashboard.users.index') }}" 
-                   class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('dashboard.users.*') ? 'bg-white text-red-800 font-semibold shadow-lg shadow-red-900/20' : 'text-red-100 hover:bg-white/10' }}">
-                    <i class="fas fa-users mr-3 text-lg {{ request()->routeIs('dashboard.users.*') ? 'text-red-700' : 'text-red-200 group-hover:text-white' }}"></i> 
+                   class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('dashboard.users.*') ? 'bg-red-50 text-red-700 font-bold shadow-sm border border-red-100' : 'text-gray-600 hover:bg-gray-50 hover:text-red-600' }}">
+                    <i class="fas fa-users mr-3 text-lg {{ request()->routeIs('dashboard.users.*') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i> 
                     <span>Users</span>
                 </a>
+                @endif
                 
                 <a href="{{ route('dashboard.tokos.index') }}" 
-                   class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('dashboard.tokos.*') ? 'bg-white text-red-800 font-semibold shadow-lg shadow-red-900/20' : 'text-red-100 hover:bg-white/10' }}">
-                    <i class="fas fa-store mr-3 text-lg {{ request()->routeIs('dashboard.tokos.*') ? 'text-red-700' : 'text-red-200 group-hover:text-white' }}"></i> 
+                   class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('dashboard.tokos.*') ? 'bg-red-50 text-red-700 font-bold shadow-sm border border-red-100' : 'text-gray-600 hover:bg-gray-50 hover:text-red-600' }}">
+                    <i class="fas fa-store mr-3 text-lg {{ request()->routeIs('dashboard.tokos.*') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i> 
                     <span>Tokos</span>
                 </a>
                 
                 <a href="{{ route('dashboard.barangs.index') }}" 
-                   class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('dashboard.barangs.*') ? 'bg-white text-red-800 font-semibold shadow-lg shadow-red-900/20' : 'text-red-100 hover:bg-white/10' }}">
-                    <i class="fas fa-box mr-3 text-lg {{ request()->routeIs('dashboard.barangs.*') ? 'text-red-700' : 'text-red-200 group-hover:text-white' }}"></i> 
+                   class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('dashboard.barangs.*') ? 'bg-red-50 text-red-700 font-bold shadow-sm border border-red-100' : 'text-gray-600 hover:bg-gray-50 hover:text-red-600' }}">
+                    <i class="fas fa-box mr-3 text-lg {{ request()->routeIs('dashboard.barangs.*') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i> 
                     <span>Barangs</span>
                 </a>
                 
                 <a href="{{ route('dashboard.transaksis.index') }}" 
-                   class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('dashboard.transaksis.*') ? 'bg-white text-red-800 font-semibold shadow-lg shadow-red-900/20' : 'text-red-100 hover:bg-white/10' }}">
-                    <i class="fas fa-receipt mr-3 text-lg {{ request()->routeIs('dashboard.transaksis.*') ? 'text-red-700' : 'text-red-200 group-hover:text-white' }}"></i> 
+                   class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('dashboard.transaksis.*') ? 'bg-red-50 text-red-700 font-bold shadow-sm border border-red-100' : 'text-gray-600 hover:bg-gray-50 hover:text-red-600' }}">
+                    <i class="fas fa-receipt mr-3 text-lg {{ request()->routeIs('dashboard.transaksis.*') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i> 
                     <span>Transaksis</span>
                 </a>
+
+                <a href="{{ route('dashboard.laporan.index') }}" 
+                   class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('dashboard.laporan.*') ? 'bg-red-50 text-red-700 font-bold shadow-sm border border-red-100' : 'text-gray-600 hover:bg-gray-50 hover:text-red-600' }}">
+                    <i class="fas fa-file-lines mr-3 text-lg {{ request()->routeIs('dashboard.laporan.*') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i> 
+                    <span>Laporan LPJ</span>
+                </a>
                 
+                @if(Auth::user()->role === 'admin')
                 <a href="{{ route('dashboard.komunitas.index') }}" 
-                   class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('dashboard.komunitas.*') ? 'bg-white text-red-800 font-semibold shadow-lg shadow-red-900/20' : 'text-red-100 hover:bg-white/10' }}">
-                    <i class="fas fa-comments-pie mr-3 text-lg {{ request()->routeIs('dashboard.komunitas.*') ? 'text-red-700' : 'text-red-200 group-hover:text-white' }}"></i> 
+                   class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('dashboard.komunitas.*') ? 'bg-red-50 text-red-700 font-bold shadow-sm border border-red-100' : 'text-gray-600 hover:bg-gray-50 hover:text-red-600' }}">
+                    <i class="fas fa-comments-pie mr-3 text-lg {{ request()->routeIs('dashboard.komunitas.*') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i> 
                     <span>Komunitas</span>
                 </a>
+                @endif
             </nav>
 
             <!-- Bottom Profile / Logout -->
-            <div class="p-4 border-t border-red-700/50 bg-red-950/20">
+            <div class="p-4 border-t border-gray-100 bg-gray-50">
                 <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2 overflow-hidden">
-                        <div class="w-8 h-8 rounded-full bg-red-100 text-red-700 flex items-center justify-center font-bold flex-shrink-0">
+                    <div class="flex items-center gap-3 overflow-hidden">
+                        <div class="w-9 h-9 rounded-full bg-red-100 text-red-700 flex items-center justify-center font-bold flex-shrink-0 border border-red-200">
                             {{ substr(Auth::user()->name ?? 'A', 0, 1) }}
                         </div>
-                        <div class="truncate text-sm">
-                            <p class="font-semibold text-white leading-none truncate">{{ Auth::user()->name ?? 'Admin User' }}</p>
-                            <span class="text-xs text-red-300">Administrator</span>
+                        <div class="truncate">
+                            <p class="font-bold text-gray-800 text-sm leading-tight truncate">{{ Auth::user()->name ?? 'User' }}</p>
+                            <span class="text-xs text-gray-500 capitalize">{{ Auth::user()->role }}</span>
                         </div>
                     </div>
                     
                     <form action="{{ route('logout') }}" method="POST" class="inline">
                         @csrf
                         <button type="submit" title="Logout" 
-                                class="w-8 h-8 rounded-lg bg-red-700/50 hover:bg-white hover:text-red-800 text-white flex items-center justify-center transition-all">
+                                class="w-9 h-9 rounded-lg bg-white border border-gray-200 hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-gray-500 flex items-center justify-center transition-all shadow-sm">
                             <i class="fas fa-sign-out-alt"></i>
                         </button>
                     </form>
@@ -111,9 +149,9 @@
                 </div>
                 
                 <!-- Date/Time Display -->
-                <div class="hidden sm:flex items-center gap-2 text-sm text-gray-600 bg-white border border-gray-100 rounded-xl px-4 py-2 shadow-sm">
+                <div class="hidden sm:flex items-center gap-2 text-sm text-gray-600 bg-white border border-gray-200 rounded-xl px-4 py-2 shadow-sm">
                     <i class="far fa-calendar-alt text-red-600"></i>
-                    <span>{{ now()->locale('id')->isoFormat('dddd, D MMMM Y') }}</span>
+                    <span class="font-medium">{{ now()->locale('id')->isoFormat('dddd, D MMMM Y') }}</span>
                 </div>
             </header>
 
@@ -121,20 +159,20 @@
             <main class="flex-1 p-8">
                 <!-- Alerts -->
                 @if(session('success'))
-                    <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-2xl mb-6 shadow-sm flex items-center gap-3" role="alert">
-                        <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
+                    <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl mb-6 shadow-sm flex items-center gap-3" role="alert">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
                             <i class="fas fa-check"></i>
                         </div>
-                        <span class="text-sm font-medium">{{ session('success') }}</span>
+                        <span class="text-sm font-bold">{{ session('success') }}</span>
                     </div>
                 @endif
 
                 @if(session('error'))
-                    <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-2xl mb-6 shadow-sm flex items-center gap-3" role="alert">
-                        <div class="w-8 h-8 rounded-xl bg-red-100 text-red-700 flex items-center justify-center flex-shrink-0">
+                    <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-xl mb-6 shadow-sm flex items-center gap-3" role="alert">
+                        <div class="w-8 h-8 rounded-lg bg-red-100 text-red-700 flex items-center justify-center flex-shrink-0">
                             <i class="fas fa-triangle-exclamation"></i>
                         </div>
-                        <span class="text-sm font-medium">{{ session('error') }}</span>
+                        <span class="text-sm font-bold">{{ session('error') }}</span>
                     </div>
                 @endif
 

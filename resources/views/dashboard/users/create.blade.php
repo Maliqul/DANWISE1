@@ -66,6 +66,22 @@
                 </div>
             </div>
 
+            <!-- Komunitas Afiliasi (Hanya untuk Seller Komunitas) -->
+            <div id="komunitas-wrapper" style="display: none;">
+                <label for="komunitas_id" class="block text-sm font-semibold text-gray-700 mb-2">Afiliasi Komunitas (Opsional)</label>
+                <select id="komunitas_id" name="komunitas_id"
+                    class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-gray-50/50 outline-none transition-all text-sm">
+                    <option value="">-- Independent (Tidak Ada Afiliasi) --</option>
+                    @foreach($komunitases as $komunitas)
+                        <option value="{{ $komunitas->id }}" {{ old('komunitas_id') == $komunitas->id ? 'selected' : '' }}>
+                            {{ $komunitas->nama_komunitas }}
+                        </option>
+                    @endforeach
+                </select>
+                <p class="text-[10px] text-gray-400 mt-1.5">Pilih komunitas jika seller ini bernaung di bawah komunitas tertentu. Jika tidak, biarkan kosong.</p>
+                @error('komunitas_id') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
+            </div>
+
             <!-- Form Actions -->
             <div class="flex items-center gap-3 pt-4 border-t border-gray-100">
                 <button type="submit" class="bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-lg shadow-red-600/10 hover:shadow-red-600/20 transition-all flex items-center gap-2">
@@ -76,7 +92,24 @@
                     Batal
                 </a>
             </div>
-        </div>
     </form>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const roleSelect = document.getElementById('role');
+        const komunitasWrapper = document.getElementById('komunitas-wrapper');
+
+        function toggleKomunitas() {
+            if (roleSelect.value === 'seller') {
+                komunitasWrapper.style.display = 'block';
+            } else {
+                komunitasWrapper.style.display = 'none';
+            }
+        }
+
+        roleSelect.addEventListener('change', toggleKomunitas);
+        toggleKomunitas(); // Jalankan saat load
+    });
+</script>
 @endsection

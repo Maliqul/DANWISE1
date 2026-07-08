@@ -9,8 +9,31 @@ use App\Models\Barang;
 class BuyerProductController extends Controller
 {
     /**
+     * Get all published products (home feed, semua toko).
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function index()
+    {
+        $barangs = Barang::where('is_published', true)
+            ->where('stok', '>', 0)
+            ->with(['toko'])
+            ->latest()
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Daftar produk berhasil diambil',
+            'data' => [
+                'barangs' => $barangs,
+                'total' => $barangs->count()
+            ]
+        ]);
+    }
+
+    /**
      * Get product detail by ID
-     * 
+     *
      * @param int $id
      * @return \Illuminate\Http\JsonResponse
      */
@@ -37,6 +60,7 @@ class BuyerProductController extends Controller
     public function byStore($tokoId)
     {
         $barangs = Barang::where('toko_id', $tokoId)
+            ->where('is_published', true)
             ->where('stok', '>', 0) // Hanya produk yang ada stoknya
             ->with('toko')
             ->get();

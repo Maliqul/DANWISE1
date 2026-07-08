@@ -4,8 +4,8 @@
 @section('page-title', 'Overview Dashboard')
 
 @section('content')
-<div class="space-y-8">
-    <!-- Stats Cards -->
+<div class="space-y-6">
+    <!-- Primary Stats Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
         <!-- Users Stat -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-center justify-between hover:shadow-md transition-shadow duration-300">
@@ -63,6 +63,45 @@
         </div>
     </div>
 
+    <!-- Secondary Stats Cards (Sellers & Approvals) -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Independent Sellers -->
+        <div class="bg-blue-50/50 rounded-2xl shadow-sm border border-blue-100 p-6 flex items-center justify-between hover:shadow-md transition-shadow duration-300">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Seller Independent</p>
+                <p class="text-3xl font-extrabold text-gray-900 mt-2">{{ number_format($stats['sellers_independent'], 0, ',', '.') }}</p>
+                <p class="text-xs text-gray-500 mt-1">Penjual tanpa afiliasi</p>
+            </div>
+            <div class="bg-white text-blue-600 p-4 rounded-2xl shadow-sm">
+                <i class="fas fa-user-tag text-2xl"></i>
+            </div>
+        </div>
+
+        <!-- Community Sellers -->
+        <div class="bg-purple-50/50 rounded-2xl shadow-sm border border-purple-100 p-6 flex items-center justify-between hover:shadow-md transition-shadow duration-300">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-purple-600">Seller Komunitas</p>
+                <p class="text-3xl font-extrabold text-gray-900 mt-2">{{ number_format($stats['sellers_komunitas'], 0, ',', '.') }}</p>
+                <p class="text-xs text-gray-500 mt-1">Penjual di bawah naungan komunitas</p>
+            </div>
+            <div class="bg-white text-purple-600 p-4 rounded-2xl shadow-sm">
+                <i class="fas fa-users-rectangle text-2xl"></i>
+            </div>
+        </div>
+
+        <!-- Pending Approvals -->
+        <div class="bg-amber-50/50 rounded-2xl shadow-sm border border-amber-100 p-6 flex items-center justify-between hover:shadow-md transition-shadow duration-300">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-amber-600">Pending Approvals</p>
+                <p class="text-3xl font-extrabold text-gray-900 mt-2">{{ number_format($stats['pending_approvals'], 0, ',', '.') }}</p>
+                <p class="text-xs text-gray-500 mt-1">Menunggu persetujuan admin</p>
+            </div>
+            <div class="bg-white text-amber-500 p-4 rounded-2xl shadow-sm">
+                <i class="fas fa-user-clock text-2xl"></i>
+            </div>
+        </div>
+    </div>
+
     <!-- Main Section: Recent Transaksis & Info -->
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
         <!-- Recent Transaksis Table -->
@@ -94,8 +133,16 @@
                         <tr class="hover:bg-gray-50/50 transition-colors">
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">#{{ $transaksi->id }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $transaksi->user->name ?? 'User Terhapus' }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $transaksi->barang->nama_barang ?? 'Barang Terhapus' }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $transaksi->jumlah }} pcs</td>
+                            <td class="px-6 py-4 text-sm text-gray-900">
+                                @if($transaksi->details && $transaksi->details->count() > 0)
+                                    @foreach($transaksi->details as $detail)
+                                        <div>{{ $detail->barang->nama_barang ?? 'Barang Terhapus' }}</div>
+                                    @endforeach
+                                @else
+                                    <span class="text-xs text-gray-400 italic">Tidak ada detail</span>
+                                @endif
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $transaksi->details ? $transaksi->details->sum('jumlah') : 0 }} pcs</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">Rp {{ number_format($transaksi->total_harga, 0, ',', '.') }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold
@@ -138,21 +185,21 @@
                     
                     <div class="flex gap-3 items-start">
                         <div class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center flex-shrink-0">
-                            <i class="fas fa-user-check text-sm"></i>
+                            <i class="fas fa-users-rectangle text-sm"></i>
                         </div>
                         <div>
-                            <h4 class="text-sm font-semibold text-gray-800">Manajemen Status User</h4>
-                            <p class="text-xs text-gray-500 mt-0.5">Semua user pendaftar baru (*buyer*) memerlukan persetujuan status aktif agar bisa masuk ke aplikasi.</p>
+                            <h4 class="text-sm font-semibold text-gray-800">Manajemen Komunitas</h4>
+                            <p class="text-xs text-gray-500 mt-0.5">Tambah komunitas baru lewat admin agar langsung aktif (approved), atau tinjau pendaftaran komunitas mandiri yang masuk.</p>
                         </div>
                     </div>
 
                     <div class="flex gap-3 items-start">
                         <div class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center flex-shrink-0">
-                            <i class="fas fa-database text-sm"></i>
+                            <i class="fas fa-user-tag text-sm"></i>
                         </div>
                         <div>
-                            <h4 class="text-sm font-semibold text-gray-800">Sinkronisasi Database</h4>
-                            <p class="text-xs text-gray-500 mt-0.5">Portal admin ini terintegrasi langsung dengan database Danwise. Semua perubahan langsung tercermin di aplikasi mobile buyer/seller.</p>
+                            <h4 class="text-sm font-semibold text-gray-800">Jenis Seller</h4>
+                            <p class="text-xs text-gray-500 mt-0.5">Kini sistem membedakan antara Seller Independent dan Seller Komunitas. Atur afiliasi di menu Users.</p>
                         </div>
                     </div>
                 </div>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Web\LaporanController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Web\UserController;
@@ -16,8 +17,12 @@ use App\Http\Controllers\Web\Buyer\BuyerProfileController;
 use Illuminate\Support\Facades\Auth;
 
 Route::get('/', function () {
-    if (Auth::check() && Auth::user()->role === 'admin') {
-        return redirect()->route('dashboard.index');
+    if (Auth::check()) {
+        if (Auth::user()->role === 'admin') {
+            return redirect()->route('dashboard.index');
+        } elseif (Auth::user()->role === 'komunitas') {
+            return redirect()->route('komunitas.overview');
+        }
     }
     return redirect()->route('login');
 });
@@ -27,17 +32,39 @@ Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
 
-// Dashboard Routes (Admin) - Protected by auth middleware
-Route::prefix('dashboard')->name('dashboard.')->middleware('auth')->group(function () {
+use App\Http\Controllers\Auth\RegisterKomunitasController;
+Route::get('/register-komunitas', [RegisterKomunitasController::class, 'showRegistrationForm'])->name('register.komunitas');
+Route::post('/register-komunitas', [RegisterKomunitasController::class, 'register']);
+
+// Dashboard Routes (Khusus Admin Pusat) - Protected by auth + admin middleware
+Route::prefix('dashboard')->name('dashboard.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('index');
     
+    // CRUD Users - Hanya Admin yang bisa kelola user
     Route::resource('users', UserController::class);
+    
+    // CRUD Tokos - Admin bisa verifikasi dan kelola semua toko
     Route::resource('tokos', TokoController::class);
     Route::post('tokos/{id}/verifikasi', [TokoController::class, 'verifikasi'])->name('tokos.verifikasi');
+    
+    // CRUD Barangs - Admin bisa tambah, edit, hapus semua produk
     Route::resource('barangs', BarangController::class);
+    
+    // Transaksis & Validasi Keuangan Berjenjang
     Route::resource('transaksis', TransaksiController::class);
+    Route::post('transaksis/{id}/validasi', [TransaksiController::class, 'validasi'])->name('transaksis.validasi');
+
+    // Laporan Cash Flow & LPJ 30 Hari
+    Route::get('laporan', [LaporanController::class, 'index'])->name('laporan.index');
+    Route::get('laporan/{id}/cetak', [LaporanController::class, 'cetak'])->name('laporan.cetak');
+    
+    // Manajemen Komunitas - Approve/Reject pendaftaran komunitas baru
+    Route::post('komunitas/{userId}/approve', [KomunitasController::class, 'approve'])->name('komunitas.approve');
+    Route::post('komunitas/{userId}/reject', [KomunitasController::class, 'reject'])->name('komunitas.reject');
     Route::resource('komunitas', KomunitasController::class);
 });
+
+use App\Http\Controllers\Web\CommunityDashboardController;
 
 // Buyer Routes (Web Interface) - TEMPORARY: No authentication for testing
 Route::prefix('buyer')->name('buyer.')->group(function () {
@@ -66,5 +93,18 @@ Route::prefix('buyer')->name('buyer.')->group(function () {
     Route::get('/transactions', [BuyerTransactionController::class, 'index'])->name('transactions.index');
     Route::get('/transactions/{id}', [BuyerTransactionController::class, 'show'])->name('transactions.show');
     Route::post('/checkout', [BuyerTransactionController::class, 'checkout'])->name('checkout');
+});
+
+// Community Dashboard Routes - Protected by auth & komunitas middleware
+Route::prefix('komunitas')->name('komunitas.')->middleware(['auth', 'komunitas'])->group(function () {
+    Route::get('/overview', [CommunityDashboardController::class, 'overview'])->name('overview');
+    Route::get('/profile', [CommunityDashboardController::class, 'profile'])->name('profile');
+    Route::put('/profile', [CommunityDashboardController::class, 'profileUpdate'])->name('profile.update');
+    Route::get('/seller-approval', [CommunityDashboardController::class, 'sellerApproval'])->name('seller_approval');
+    Route::post('/seller-approval/{id}/approve', [CommunityDashboardController::class, 'sellerApprove'])->name('seller_approve');
+    Route::post('/seller-approval/{id}/reject', [CommunityDashboardController::class, 'sellerReject'])->name('seller_reject');
+    Route::get('/product-monitoring', [CommunityDashboardController::class, 'productMonitoring'])->name('product_monitoring');
+    Route::get('/help-center', [CommunityDashboardController::class, 'helpCenter'])->name('help_center');
+    Route::post('/help-center', [CommunityDashboardController::class, 'sendChat'])->name('send_chat');
 });
 

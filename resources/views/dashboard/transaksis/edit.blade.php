@@ -35,7 +35,7 @@
                 <select id="barang_id" name="barang_id" required
                     class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-gray-50/50 outline-none transition-all text-sm">
                     @foreach($barangs as $barang)
-                        <option value="{{ $barang->id }}" {{ old('barang_id', $transaksi->barang_id) == $barang->id ? 'selected' : '' }}>
+                        <option value="{{ $barang->id }}" {{ old('barang_id', $transaksi->details->first()->barang_id ?? null) == $barang->id ? 'selected' : '' }}>
                             {{ $barang->nama_barang }} (Harga: Rp {{ number_format($barang->harga, 0, ',', '.') }} - Toko: {{ $barang->toko->nama_toko ?? '-' }})
                         </option>
                     @endforeach
@@ -48,7 +48,7 @@
                 <!-- Jumlah -->
                 <div>
                     <label for="jumlah" class="block text-sm font-semibold text-gray-700 mb-2">Jumlah Barang</label>
-                    <input type="number" id="jumlah" name="jumlah" value="{{ old('jumlah', $transaksi->jumlah) }}" required min="1"
+                    <input type="number" id="jumlah" name="jumlah" value="{{ old('jumlah', $transaksi->details->first()->jumlah ?? 1) }}" required min="1"
                         class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-gray-50/50 outline-none transition-all text-sm"
                         placeholder="Contoh: 2">
                     @error('jumlah') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror

@@ -7,12 +7,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
+use App\Models\Toko;
 
 class AuthController extends Controller
 {
     /**
-     * Register new buyer
-     * 
+     * Register new buyer or seller
+     *
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      */
@@ -22,15 +23,30 @@ class AuthController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8',
+            'phone' => 'nullable|string|max:30',
+            'role' => 'nullable|in:buyer,seller',
+            'store_name' => 'required_if:role,seller|nullable|string|max:255',
         ]);
+
+        $role = $request->input('role', 'buyer');
 
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => 'buyer',
+            'phone' => $request->phone,
+            'role' => $role,
             'status' => 'pending',
         ]);
+
+        if ($role === 'seller') {
+            Toko::create([
+                'user_id' => $user->id,
+                'nama_toko' => $request->store_name ?: 'Toko ' . $user->name,
+                'status_verifikasi' => true,
+            ]);
+            $user->load('toko');
+        }
 
         return response()->json([
             'success' => true,

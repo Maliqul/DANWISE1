@@ -75,8 +75,18 @@
                     <tbody class="bg-white divide-y divide-gray-200">
                         @forelse($recent_transactions as $transaksi)
                         <tr>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $transaksi->barang->nama_barang }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $transaksi->jumlah }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-900">
+                                @if($transaksi->details && $transaksi->details->count() > 0)
+                                    @foreach($transaksi->details as $detail)
+                                        <div>{{ $detail->barang->nama_barang ?? 'Barang Terhapus' }}</div>
+                                    @endforeach
+                                @else
+                                    <span class="text-xs text-gray-400 italic">Tidak ada detail</span>
+                                @endif
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                {{ $transaksi->details ? $transaksi->details->sum('jumlah') : 0 }}
+                            </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Rp {{ number_format($transaksi->total_harga, 0, ',', '.') }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <span class="px-2 py-1 text-xs font-semibold rounded-full 
