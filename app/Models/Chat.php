@@ -7,26 +7,26 @@ use Illuminate\Database\Eloquent\Model;
 class Chat extends Model
 {
     protected $fillable = [
-        'pengirim_id',
-        'penerima_id',
-        'pesan'
+        'sender_id',
+        'receiver_id',
+        'message',
+        'image',
+        'is_read'
     ];
 
     /**
-     * Relasi ke pengirim
-     * KODINGAN INI UNTUK MENUNJUKKAN PENGIRIM PESAN CHAT
+     * Relasi ke pengirim (sender)
      */
-    public function pengirim()
+    public function sender()
     {
-        return $this->belongsTo(User::class, 'pengirim_id');
+        return $this->belongsTo(User::class, 'sender_id');
     }
 
     /**
-     * Relasi ke penerima
-     * KODINGAN INI UNTUK MENUNJUKKAN PENERIMA PESAN CHAT
+     * Relasi ke penerima (receiver)
      */
-    public function penerima()
+    public function receiver()
     {
-        return $this->belongsTo(User::class, 'penerima_id');
+        return $this->belongsTo(User::class, 'receiver_id');
     }
 }

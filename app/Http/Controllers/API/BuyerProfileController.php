@@ -50,6 +50,8 @@ class BuyerProfileController extends Controller
                 'max:255',
                 Rule::unique('users')->ignore($user->id)
             ],
+            'phone' => 'sometimes|nullable|string|max:30',
+            'profile_picture' => 'sometimes|nullable|string',
             'password' => 'sometimes|nullable|string|min:8|confirmed',
         ]);
 
@@ -61,6 +63,14 @@ class BuyerProfileController extends Controller
 
         if ($request->has('email')) {
             $updateData['email'] = $request->email;
+        }
+
+        if ($request->has('phone')) {
+            $updateData['phone'] = $request->phone;
+        }
+
+        if ($request->has('profile_picture')) {
+            $updateData['profile_picture'] = $request->profile_picture;
         }
 
         if ($request->filled('password')) {

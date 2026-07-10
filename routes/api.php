@@ -21,6 +21,7 @@ use App\Http\Controllers\API\SellerDashboardController;
 use App\Http\Controllers\API\SellerProductController;
 use App\Http\Controllers\API\SellerOrderController;
 use App\Http\Controllers\API\SellerQrisController;
+use App\Http\Controllers\API\ChatController;
 
 /*
 |--------------------------------------------------------------------------
@@ -52,6 +53,12 @@ Route::middleware(['auth:sanctum', 'approved'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::put('/profile', [ProfileController::class, 'update']);
     Route::post('/upload', [UploadController::class, 'store']);
+
+    // Chat Routes
+    Route::get('/chat/conversations', [ChatController::class, 'conversations']);
+    Route::get('/chat/messages', [ChatController::class, 'messages']);
+    Route::post('/chat/send', [ChatController::class, 'send']);
+    Route::put('/chat/read', [ChatController::class, 'read']);
 });
 
 // ============================================
