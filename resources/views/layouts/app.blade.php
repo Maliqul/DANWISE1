@@ -46,18 +46,8 @@
             <div class="p-5 border-b border-gray-100 bg-white">
                 <div class="flex items-center gap-3">
                     <!-- Logo burung hantu Danwise (SVG inline) -->
-                    <div class="w-10 h-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center flex-shrink-0">
-                        <svg viewBox="0 0 100 100" width="28" height="28" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#dc2626" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="50" cy="50" r="44" stroke-width="2.5" stroke="#fca5a5"/>
-                            <ellipse cx="50" cy="58" rx="19" ry="22" stroke-width="2.5" fill="#fef2f2"/>
-                            <ellipse cx="50" cy="37" rx="15" ry="13" stroke-width="2.5" fill="#fef2f2"/>
-                            <circle cx="43.5" cy="35" r="4.5" stroke-width="2"/><circle cx="43.5" cy="35" r="2" fill="#dc2626" stroke="none"/>
-                            <circle cx="56.5" cy="35" r="4.5" stroke-width="2"/><circle cx="56.5" cy="35" r="2" fill="#dc2626" stroke="none"/>
-                            <path d="M47 41 L50 44 L53 41" stroke-width="2"/>
-                            <polygon points="50,18 51.4,22 55.5,22 52.2,24.5 53.5,28.5 50,26 46.5,28.5 47.8,24.5 44.5,22 48.6,22" fill="#dc2626" stroke="none"/>
-                            <path d="M31 57 Q23 51 26 44 Q33 50 38 55" stroke-width="2" fill="#fef2f2"/>
-                            <path d="M69 57 Q77 51 74 44 Q67 50 62 55" stroke-width="2" fill="#fef2f2"/>
-                        </svg>
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <img src="{{ asset('images/logo.png') }}" alt="Danwise Logo" class="w-full h-full object-contain">
                     </div>
                     <div>
                         <h1 class="font-black text-base tracking-widest uppercase leading-tight text-gray-900">DANWISE</h1>
@@ -85,19 +75,19 @@
                 <a href="{{ route('dashboard.tokos.index') }}" 
                    class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('dashboard.tokos.*') ? 'bg-red-50 text-red-700 font-bold shadow-sm border border-red-100' : 'text-gray-600 hover:bg-gray-50 hover:text-red-600' }}">
                     <i class="fas fa-store mr-3 text-lg {{ request()->routeIs('dashboard.tokos.*') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i> 
-                    <span>Tokos</span>
+                    <span>Toko</span>
                 </a>
                 
                 <a href="{{ route('dashboard.barangs.index') }}" 
                    class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('dashboard.barangs.*') ? 'bg-red-50 text-red-700 font-bold shadow-sm border border-red-100' : 'text-gray-600 hover:bg-gray-50 hover:text-red-600' }}">
                     <i class="fas fa-box mr-3 text-lg {{ request()->routeIs('dashboard.barangs.*') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i> 
-                    <span>Barangs</span>
+                    <span>Barang</span>
                 </a>
                 
                 <a href="{{ route('dashboard.transaksis.index') }}" 
                    class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('dashboard.transaksis.*') ? 'bg-red-50 text-red-700 font-bold shadow-sm border border-red-100' : 'text-gray-600 hover:bg-gray-50 hover:text-red-600' }}">
                     <i class="fas fa-receipt mr-3 text-lg {{ request()->routeIs('dashboard.transaksis.*') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i> 
-                    <span>Transaksis</span>
+                    <span>Transaksi</span>
                 </a>
 
                 <a href="{{ route('dashboard.laporan.index') }}" 
@@ -107,10 +97,20 @@
                 </a>
                 
                 @if(Auth::user()->role === 'admin')
-                <a href="{{ route('dashboard.komunitas.index') }}" 
+                <a href="{{ route('dashboard.komunitas.index') }}"
                    class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('dashboard.komunitas.*') ? 'bg-red-50 text-red-700 font-bold shadow-sm border border-red-100' : 'text-gray-600 hover:bg-gray-50 hover:text-red-600' }}">
-                    <i class="fas fa-comments-pie mr-3 text-lg {{ request()->routeIs('dashboard.komunitas.*') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i> 
+                    <i class="fas fa-comments-pie mr-3 text-lg {{ request()->routeIs('dashboard.komunitas.*') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i>
                     <span>Komunitas</span>
+                </a>
+
+                <a href="{{ route('dashboard.chat.index') }}"
+                   class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('dashboard.chat.*') ? 'bg-red-50 text-red-700 font-bold shadow-sm border border-red-100' : 'text-gray-600 hover:bg-gray-50 hover:text-red-600' }}">
+                    <i class="fas fa-comments mr-3 text-lg {{ request()->routeIs('dashboard.chat.*') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i>
+                    <span>Pesan</span>
+                    @php $jumlahPesanBaru = \App\Models\Chat::belumDibaca(Auth::id())->count(); @endphp
+                    @if($jumlahPesanBaru > 0)
+                        <span class="ml-auto bg-red-600 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">{{ $jumlahPesanBaru }}</span>
+                    @endif
                 </a>
                 @endif
             </nav>

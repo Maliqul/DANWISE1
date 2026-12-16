@@ -21,6 +21,8 @@ use App\Http\Controllers\API\SellerDashboardController;
 use App\Http\Controllers\API\SellerProductController;
 use App\Http\Controllers\API\SellerOrderController;
 use App\Http\Controllers\API\SellerQrisController;
+use App\Http\Controllers\API\ChatController;
+use App\Http\Controllers\API\ChatMobileController;
 
 /*
 |--------------------------------------------------------------------------
@@ -52,6 +54,13 @@ Route::middleware(['auth:sanctum', 'approved'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::put('/profile', [ProfileController::class, 'update']);
     Route::post('/upload', [UploadController::class, 'store']);
+
+    // Chat mobile buyer <-> seller (dipakai aplikasi Flutter).
+    Route::get('/chat/conversations', [ChatMobileController::class, 'conversations']);
+    Route::get('/chat/users', [ChatMobileController::class, 'searchUsers']);
+    Route::get('/chat/messages', [ChatMobileController::class, 'messages']);
+    Route::post('/chat/send', [ChatMobileController::class, 'send']);
+    Route::put('/chat/read', [ChatMobileController::class, 'read']);
 });
 
 // ============================================
@@ -114,6 +123,12 @@ Route::middleware(['auth:sanctum', 'approved'])->prefix('seller')->group(functio
     Route::get('/qris', [SellerQrisController::class, 'show']);
     Route::post('/qris', [SellerQrisController::class, 'store']);
     Route::delete('/qris', [SellerQrisController::class, 'destroy']);
+
+    // Chat seller <-> komunitas penaung / admin
+    Route::get('/chat', [ChatController::class, 'index']);
+    Route::get('/chat/contacts', [ChatController::class, 'contacts']);
+    Route::get('/chat/{userId}', [ChatController::class, 'show']);
+    Route::post('/chat/{userId}', [ChatController::class, 'send']);
 });
 
 // ============================================

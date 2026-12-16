@@ -7,7 +7,7 @@
 <div class="max-w-2xl bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8">
     <div class="mb-6">
         <h3 class="text-base font-bold text-gray-900">Form Toko Baru</h3>
-        <p class="text-xs text-gray-500 mt-0.5">Isi data di bawah ini untuk menambahkan toko baru dan menghubungkannya dengan user</p>
+        <p class="text-xs text-gray-500 mt-0.5">Pilih jenis seller terlebih dahulu, lalu pilih seller pemiliknya</p>
     </div>
 
     <form action="{{ route('dashboard.tokos.store') }}" method="POST">
@@ -22,17 +22,64 @@
                 @error('nama_toko') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
             </div>
 
-            <!-- Pemilik (User) -->
+            <!-- Jenis Seller -->
             <div>
-                <label for="user_id" class="block text-sm font-semibold text-gray-700 mb-2">Pemilik Toko (User)</label>
-                <select id="user_id" name="user_id" required
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Jenis Seller</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="relative flex items-center gap-2.5 p-3.5 border rounded-xl cursor-pointer transition-all
+                        {{ old('jenis_seller') === 'komunitas' ? 'border-gray-200' : 'border-red-500 bg-red-50/50' }}">
+                        <input type="radio" name="jenis_seller" value="independent" onchange="toggleJenisSeller('independent')"
+                            {{ old('jenis_seller', 'independent') === 'independent' ? 'checked' : '' }}
+                            class="h-4.5 w-4.5 text-red-600 focus:ring-red-500">
+                        <div>
+                            <p class="text-sm font-bold text-gray-800">Independent</p>
+                            <p class="text-[11px] text-gray-500">Seller tanpa komunitas</p>
+                        </div>
+                    </label>
+                    <label class="relative flex items-center gap-2.5 p-3.5 border rounded-xl cursor-pointer transition-all
+                        {{ old('jenis_seller') === 'komunitas' ? 'border-red-500 bg-red-50/50' : 'border-gray-200' }}">
+                        <input type="radio" name="jenis_seller" value="komunitas" onchange="toggleJenisSeller('komunitas')"
+                            {{ old('jenis_seller') === 'komunitas' ? 'checked' : '' }}
+                            class="h-4.5 w-4.5 text-red-600 focus:ring-red-500">
+                        <div>
+                            <p class="text-sm font-bold text-gray-800">Komunitas</p>
+                            <p class="text-[11px] text-gray-500">Seller anggota komunitas</p>
+                        </div>
+                    </label>
+                </div>
+                @error('jenis_seller') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
+            </div>
+
+            <!-- Seller Independent -->
+            <div id="blok-independent" class="{{ old('jenis_seller', 'independent') === 'komunitas' ? 'hidden' : '' }}">
+                <label for="user_id_independent" class="block text-sm font-semibold text-gray-700 mb-2">Pilih Seller Independent</label>
+                <select id="user_id_independent" name="user_id_independent"
                     class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-gray-50/50 outline-none transition-all text-sm">
-                    <option value="" disabled selected>Pilih User Pemilik</option>
-                    @foreach($users as $user)
-                        <option value="{{ $user->id }}" {{ old('user_id') == $user->id ? 'selected' : '' }}>
-                            {{ $user->name }} ({{ ucfirst($user->role) }} - {{ $user->email }})
+                    <option value="" disabled {{ old('user_id') ? '' : 'selected' }}>Pilih Seller Independent</option>
+                    @forelse($independentSellers as $seller)
+                        <option value="{{ $seller->id }}" {{ old('user_id') == $seller->id ? 'selected' : '' }}>
+                            {{ $seller->name }} ({{ $seller->email }})
                         </option>
-                    @endforeach
+                    @empty
+                        <option value="" disabled>Belum ada seller independent</option>
+                    @endforelse
+                </select>
+                @error('user_id') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
+            </div>
+
+            <!-- Seller Komunitas -->
+            <div id="blok-komunitas" class="{{ old('jenis_seller') === 'komunitas' ? '' : 'hidden' }}">
+                <label for="user_id_komunitas" class="block text-sm font-semibold text-gray-700 mb-2">Pilih Seller Komunitas</label>
+                <select id="user_id_komunitas" name="user_id_komunitas"
+                    class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-gray-50/50 outline-none transition-all text-sm">
+                    <option value="" disabled {{ old('user_id') ? '' : 'selected' }}>Pilih Seller Komunitas</option>
+                    @forelse($komunitasSellers as $seller)
+                        <option value="{{ $seller->id }}" {{ old('user_id') == $seller->id ? 'selected' : '' }}>
+                            {{ $seller->name }} &mdash; {{ $seller->komunitas->nama_komunitas ?? 'Komunitas' }} ({{ $seller->email }})
+                        </option>
+                    @empty
+                        <option value="" disabled>Belum ada seller komunitas</option>
+                    @endforelse
                 </select>
                 @error('user_id') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
             </div>
@@ -67,15 +114,6 @@
                 </div>
             </div>
 
-            <!-- Status Verifikasi -->
-            <div class="flex items-center gap-3 bg-gray-50/50 p-4 border border-gray-200/50 rounded-xl">
-                <input type="checkbox" id="status_verifikasi" name="status_verifikasi" value="1" {{ old('status_verifikasi') ? 'checked' : '' }}
-                    class="h-4.5 w-4.5 rounded border-gray-300 text-red-600 focus:ring-red-500">
-                <label for="status_verifikasi" class="text-sm font-semibold text-gray-700 select-none cursor-pointer">
-                    Verifikasi Toko Ini Secara Otomatis
-                </label>
-            </div>
-
             <!-- Form Actions -->
             <div class="flex items-center gap-3 pt-4 border-t border-gray-100">
                 <button type="submit" class="bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-lg shadow-red-600/10 hover:shadow-red-600/20 transition-all flex items-center gap-2">
@@ -89,4 +127,41 @@
         </div>
     </form>
 </div>
+
+<script>
+    function toggleJenisSeller(jenis) {
+        const blokIndependent = document.getElementById('blok-independent');
+        const blokKomunitas = document.getElementById('blok-komunitas');
+        const selectIndependent = document.getElementById('user_id_independent');
+        const selectKomunitas = document.getElementById('user_id_komunitas');
+
+        if (jenis === 'independent') {
+            blokIndependent.classList.remove('hidden');
+            blokKomunitas.classList.add('hidden');
+            selectIndependent.name = 'user_id';
+            selectKomunitas.removeAttribute('name');
+        } else {
+            blokKomunitas.classList.remove('hidden');
+            blokIndependent.classList.add('hidden');
+            selectKomunitas.name = 'user_id';
+            selectIndependent.removeAttribute('name');
+        }
+
+        document.querySelectorAll('input[name="jenis_seller"]').forEach(function (radio) {
+            const label = radio.closest('label');
+            if (radio.checked) {
+                label.classList.add('border-red-500', 'bg-red-50/50');
+                label.classList.remove('border-gray-200');
+            } else {
+                label.classList.remove('border-red-500', 'bg-red-50/50');
+                label.classList.add('border-gray-200');
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const jenisTerpilih = document.querySelector('input[name="jenis_seller"]:checked');
+        toggleJenisSeller(jenisTerpilih ? jenisTerpilih.value : 'independent');
+    });
+</script>
 @endsection

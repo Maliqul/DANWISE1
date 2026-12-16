@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Community Panel') - Danwise</title>
+    <title>@yield('title', 'Panel Komunitas') - Danwise</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -47,22 +47,12 @@
             <div class="p-5 border-b border-gray-100 bg-white">
                 <div class="flex items-center gap-3 mb-4">
                     <!-- Logo burung hantu Danwise -->
-                    <div class="w-10 h-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center flex-shrink-0">
-                        <svg viewBox="0 0 100 100" width="28" height="28" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#dc2626" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="50" cy="50" r="44" stroke-width="2.5" stroke="#fca5a5"/>
-                            <ellipse cx="50" cy="58" rx="19" ry="22" stroke-width="2.5" fill="#fef2f2"/>
-                            <ellipse cx="50" cy="37" rx="15" ry="13" stroke-width="2.5" fill="#fef2f2"/>
-                            <circle cx="43.5" cy="35" r="4.5" stroke-width="2"/><circle cx="43.5" cy="35" r="2" fill="#dc2626" stroke="none"/>
-                            <circle cx="56.5" cy="35" r="4.5" stroke-width="2"/><circle cx="56.5" cy="35" r="2" fill="#dc2626" stroke="none"/>
-                            <path d="M47 41 L50 44 L53 41" stroke-width="2"/>
-                            <polygon points="50,18 51.4,22 55.5,22 52.2,24.5 53.5,28.5 50,26 46.5,28.5 47.8,24.5 44.5,22 48.6,22" fill="#dc2626" stroke="none"/>
-                            <path d="M31 57 Q23 51 26 44 Q33 50 38 55" stroke-width="2" fill="#fef2f2"/>
-                            <path d="M69 57 Q77 51 74 44 Q67 50 62 55" stroke-width="2" fill="#fef2f2"/>
-                        </svg>
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <img src="{{ asset('images/logo.png') }}" alt="Danwise Logo" class="w-full h-full object-contain">
                     </div>
                     <div>
                         <h1 class="font-black text-base tracking-widest uppercase leading-tight text-gray-900">DANWISE</h1>
-                        <span class="text-[10px] text-red-600 font-bold tracking-wider uppercase">Community Portal</span>
+                        <span class="text-[10px] text-red-600 font-bold tracking-wider uppercase">Portal Komunitas</span>
                     </div>
                 </div>
 
@@ -92,26 +82,32 @@
                 
                 <a href="{{ route('komunitas.profile') }}" 
                    class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('komunitas.profile') ? 'bg-red-50 text-red-700 font-bold shadow-sm border border-red-100' : 'text-gray-600 hover:bg-gray-50 hover:text-red-600' }}">
-                    <i class="fas fa-id-card mr-3 text-lg {{ request()->routeIs('komunitas.profile') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i> 
-                    <span>Community Profile</span>
+                    <i class="fas fa-id-card mr-3 text-lg {{ request()->routeIs('komunitas.profile') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i>
+                    <span>Profil Komunitas</span>
                 </a>
                 
                 <a href="{{ route('komunitas.seller_approval') }}" 
                    class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('komunitas.seller_approval') ? 'bg-red-50 text-red-700 font-bold shadow-sm border border-red-100' : 'text-gray-600 hover:bg-gray-50 hover:text-red-600' }}">
-                    <i class="fas fa-user-check mr-3 text-lg {{ request()->routeIs('komunitas.seller_approval') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i> 
-                    <span>Seller Approval</span>
+                    <i class="fas fa-user-check mr-3 text-lg {{ request()->routeIs('komunitas.seller_approval') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i>
+                    <span>Persetujuan Seller</span>
                 </a>
                 
-                <a href="{{ route('komunitas.product_monitoring') }}" 
+                <a href="{{ route('komunitas.chat.index') }}"
+                   class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('komunitas.chat.*') ? 'bg-red-50 text-red-700 font-bold shadow-sm border border-red-100' : 'text-gray-600 hover:bg-gray-50 hover:text-red-600' }}">
+                    <i class="fas fa-comments mr-3 text-lg {{ request()->routeIs('komunitas.chat.*') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i>
+                    <span>Chat Seller</span>
+                </a>
+
+                <a href="{{ route('komunitas.product_monitoring') }}"
                    class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('komunitas.product_monitoring') ? 'bg-red-50 text-red-700 font-bold shadow-sm border border-red-100' : 'text-gray-600 hover:bg-gray-50 hover:text-red-600' }}">
-                    <i class="fas fa-boxes-stacked mr-3 text-lg {{ request()->routeIs('komunitas.product_monitoring') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i> 
-                    <span>Product Monitoring</span>
+                    <i class="fas fa-boxes-stacked mr-3 text-lg {{ request()->routeIs('komunitas.product_monitoring') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i>
+                    <span>Pemantauan Produk</span>
                 </a>
                 
                 <a href="{{ route('komunitas.help_center') }}" 
                    class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 group {{ request()->routeIs('komunitas.help_center') ? 'bg-red-50 text-red-700 font-bold shadow-sm border border-red-100' : 'text-gray-600 hover:bg-gray-50 hover:text-red-600' }}">
-                    <i class="fas fa-circle-question mr-3 text-lg {{ request()->routeIs('komunitas.help_center') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i> 
-                    <span>Help Center</span>
+                    <i class="fas fa-circle-question mr-3 text-lg {{ request()->routeIs('komunitas.help_center') ? 'text-red-600' : 'text-gray-400 group-hover:text-red-500' }}"></i>
+                    <span>Pusat Bantuan</span>
                 </a>
             </nav>
 
@@ -124,7 +120,7 @@
                         </div>
                         <div class="truncate">
                             <p class="font-bold text-gray-800 text-sm leading-tight truncate">{{ Auth::user()->name ?? 'User' }}</p>
-                            <span class="text-[11px] text-gray-500 font-semibold uppercase tracking-wider">Community</span>
+                            <span class="text-[11px] text-gray-500 font-semibold uppercase tracking-wider">Komunitas</span>
                         </div>
                     </div>
                     <form action="{{ route('logout') }}" method="POST" class="inline">

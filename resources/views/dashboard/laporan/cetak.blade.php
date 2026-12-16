@@ -182,32 +182,19 @@
         <!-- Lembar Pengesahan (Signatures) -->
         <div class="mt-16">
             <h4 class="text-center text-sm font-bold text-gray-900 mb-10">LEMBAR PENGESAHAN LAPORAN KEUANGAN</h4>
-            <div class="grid grid-cols-3 text-center text-sm gap-4">
-                <!-- Penjual -->
-                <div>
-                    <span class="text-gray-500 text-xs block mb-12">Dibuat Oleh,<br>Pemilik Usaha / Toko</span>
-                    <span class="font-bold text-gray-900 border-b border-gray-400 pb-1 px-4 block w-fit mx-auto">{{ $toko->user->name ?? 'Mahasiswa Penjual' }}</span>
-                    <span class="text-xs text-gray-400 block mt-1">NIM / Akun Mahasiswa</span>
-                </div>
-                
-                <!-- Komunitas (jika berafiliasi) -->
-                <div>
-                    @if($toko->komunitas)
-                        <span class="text-gray-500 text-xs block mb-12">Disetujui Oleh,<br>Pengurus Komunitas Afiliasi</span>
-                        <span class="font-bold text-gray-900 border-b border-gray-400 pb-1 px-4 block w-fit mx-auto">{{ $toko->komunitas->nama_komunitas }}</span>
-                        <span class="text-xs text-gray-400 block mt-1">Validator Keuangan</span>
-                    @else
-                        <span class="text-gray-500 text-xs block mb-12">Disetujui Oleh,<br>Validator Finansial</span>
-                        <span class="font-bold text-gray-500 border-b border-dashed border-gray-300 pb-1 px-8 block w-fit mx-auto">-</span>
-                        <span class="text-xs text-gray-400 block mt-1">Tanpa Afiliasi Komunitas</span>
-                    @endif
-                </div>
-
+            <div class="grid grid-cols-2 text-center text-sm gap-4">
                 <!-- Admin Pusat -->
                 <div>
                     <span class="text-gray-500 text-xs block mb-12">Disahkan Oleh,<br>Admin Pusat Danwise</span>
                     <span class="font-bold text-gray-900 border-b border-gray-400 pb-1 px-4 block w-fit mx-auto">Admin Pusat</span>
-                    <span class="text-xs text-gray-400 block mt-1">Pengawas Makro Kampus</span>
+                    <span class="text-xs text-gray-400 block mt-1">Admin Pusat Danwise</span>
+                </div>
+
+                <!-- Admin -->
+                <div>
+                    <span class="text-gray-500 text-xs block mb-12">Disetujui Oleh,<br>Komunitas</span>
+                    <span class="font-bold text-gray-500 border-b border-dashed border-gray-300 pb-1 px-8 block w-fit mx-auto">-</span>
+                    <span class="text-xs text-gray-400 block mt-1">Pengurus Komunitas</span>
                 </div>
             </div>
         </div>

@@ -35,20 +35,8 @@
 
             <div class="relative z-10 text-center">
                 {{-- Logo Burung Hantu Danwise --}}
-                <div class="w-24 h-24 mx-auto rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shadow-xl mb-8 backdrop-blur-sm">
-                    <svg viewBox="0 0 100 100" width="52" height="52" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="50" cy="50" r="46" stroke-width="3" stroke="rgba(255,255,255,0.4)"/>
-                        <ellipse cx="50" cy="58" rx="20" ry="24" stroke-width="3" fill="rgba(255,255,255,0.08)"/>
-                        <ellipse cx="50" cy="36" rx="16" ry="14" stroke-width="3" fill="rgba(255,255,255,0.08)"/>
-                        <circle cx="43" cy="34" r="5" stroke-width="2"/>
-                        <circle cx="43" cy="34" r="2.5" fill="white" stroke="none"/>
-                        <circle cx="57" cy="34" r="5" stroke-width="2"/>
-                        <circle cx="57" cy="34" r="2.5" fill="white" stroke="none"/>
-                        <path d="M47 40 L50 43 L53 40" stroke-width="2"/>
-                        <polygon points="50,16 51.5,20.5 56,20.5 52.5,23 54,27.5 50,25 46,27.5 47.5,23 44,20.5 48.5,20.5" fill="white" stroke="none"/>
-                        <path d="M30 58 Q22 52 25 44 Q32 50 38 56" stroke-width="2" fill="rgba(255,255,255,0.06)"/>
-                        <path d="M70 58 Q78 52 75 44 Q68 50 62 56" stroke-width="2" fill="rgba(255,255,255,0.06)"/>
-                    </svg>
+                <div class="w-24 h-24 mx-auto rounded-2xl bg-white flex items-center justify-center shadow-xl mb-8 p-1 border-2 border-red-800/30">
+                    <img src="{{ asset('images/logo.png') }}" alt="Danwise Logo" class="w-full h-full object-contain">
                 </div>
 
                 <h1 class="text-4xl font-black tracking-widest text-white mb-2 uppercase">DANWISE</h1>
@@ -98,10 +86,8 @@
             </div>
 
             <div class="mb-8">
-                <div class="inline-flex items-center gap-2 bg-red-50 border border-red-100 text-red-700 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider mb-4">
-                    <i class="fas fa-crown text-[10px]"></i> Admin Master Only
-                </div>
-                <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mb-2">Selamat Datang Kembali</h2>
+
+                <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mb-2">Selamat Datang </h2>
                 <p class="text-gray-500 text-sm">Masukkan kredensial Admin Pusat Danwise Anda untuk melanjutkan.</p>
             </div>
 

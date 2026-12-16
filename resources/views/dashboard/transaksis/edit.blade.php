@@ -55,16 +55,7 @@
                 </div>
 
                 <!-- Status -->
-                <div>
-                    <label for="status" class="block text-sm font-semibold text-gray-700 mb-2">Status Transaksi</label>
-                    <select id="status" name="status" required
-                        class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-gray-50/50 outline-none transition-all text-sm">
-                        <option value="pending" {{ old('status', $transaksi->status) == 'pending' ? 'selected' : '' }}>Pending (Menunggu)</option>
-                        <option value="proses" {{ old('status', $transaksi->status) == 'proses' ? 'selected' : '' }}>Proses (Diproses)</option>
-                        <option value="selesai" {{ old('status', $transaksi->status) == 'selesai' ? 'selected' : '' }}>Selesai (Berhasil)</option>
-                        <option value="batal" {{ old('status', $transaksi->status) == 'batal' ? 'selected' : '' }}>Batal (Dibatalkan)</option>
-                    </select>
-                    @error('status') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
+('status') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
                 </div>
             </div>
 

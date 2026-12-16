@@ -24,14 +24,23 @@
                 @error('nama_toko') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
             </div>
 
+            <!-- Jenis Seller (read-only, melekat ke akun pemilik) -->
+            <div class="flex items-center gap-3 bg-gray-50/50 p-4 border border-gray-200/50 rounded-xl">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700">
+                    <i class="fas fa-user-tag text-[10px] mr-1.5"></i>
+                    {{ $toko->user->getSellerTypeLabel() }}
+                </span>
+                <p class="text-xs text-gray-500">Jenis seller mengikuti akun pemilik dan tidak bisa diubah dari sini.</p>
+            </div>
+
             <!-- Pemilik (User) -->
             <div>
-                <label for="user_id" class="block text-sm font-semibold text-gray-700 mb-2">Pemilik Toko (User)</label>
+                <label for="user_id" class="block text-sm font-semibold text-gray-700 mb-2">Pemilik Toko (Seller {{ $toko->user->isSellerIndependent() ? 'Independent' : 'Komunitas' }})</label>
                 <select id="user_id" name="user_id" required
                     class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-gray-50/50 outline-none transition-all text-sm">
-                    @foreach($users as $user)
-                        <option value="{{ $user->id }}" {{ old('user_id', $toko->user_id) == $user->id ? 'selected' : '' }}>
-                            {{ $user->name }} ({{ ucfirst($user->role) }} - {{ $user->email }})
+                    @foreach($sellersSejenis as $seller)
+                        <option value="{{ $seller->id }}" {{ old('user_id', $toko->user_id) == $seller->id ? 'selected' : '' }}>
+                            {{ $seller->name }} ({{ $seller->email }})
                         </option>
                     @endforeach
                 </select>

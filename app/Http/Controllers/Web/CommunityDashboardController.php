@@ -230,17 +230,30 @@ class CommunityDashboardController extends Controller
     public function sendChat(Request $request)
     {
         $request->validate([
-            'pesan' => 'required|string|max:500',
-            'penerima_id' => 'required|exists:users,id'
+            'pesan' => 'nullable|string|max:1000',
+            'penerima_id' => 'required|exists:users,id',
+            'lampiran' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp,pdf,doc,docx,xls,xlsx|max:5120',
         ]);
+
+        if (!$request->filled('pesan') && !$request->hasFile('lampiran')) {
+            return back()->with('error', 'Pesan atau lampiran tidak boleh kosong.');
+        }
 
         $user = Auth::user();
 
-        Chat::create([
+        $data = [
             'pengirim_id' => $user->id,
             'penerima_id' => $request->penerima_id,
-            'pesan' => $request->pesan
-        ]);
+            'pesan' => $request->pesan,
+        ];
+
+        if ($request->hasFile('lampiran')) {
+            $file = $request->file('lampiran');
+            $data['lampiran'] = $file->store('chat_attachments', 'public');
+            $data['tipe_lampiran'] = str_starts_with($file->getMimeType() ?? '', 'image/') ? 'image' : 'file';
+        }
+
+        Chat::create($data);
 
         return redirect()->route('komunitas.help_center')->with('success', 'Pesan berhasil dikirim!');
     }

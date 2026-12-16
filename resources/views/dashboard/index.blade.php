@@ -10,7 +10,7 @@
         <!-- Users Stat -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-center justify-between hover:shadow-md transition-shadow duration-300">
             <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Total Users</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Total Pengguna</p>
                 <p class="text-3xl font-extrabold text-gray-900 mt-2">{{ number_format($stats['users'], 0, ',', '.') }}</p>
             </div>
             <div class="bg-red-50 text-red-600 p-4 rounded-2xl">
@@ -92,7 +92,7 @@
         <!-- Pending Approvals -->
         <div class="bg-amber-50/50 rounded-2xl shadow-sm border border-amber-100 p-6 flex items-center justify-between hover:shadow-md transition-shadow duration-300">
             <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-amber-600">Pending Approvals</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-amber-600">Menunggu Persetujuan</p>
                 <p class="text-3xl font-extrabold text-gray-900 mt-2">{{ number_format($stats['pending_approvals'], 0, ',', '.') }}</p>
                 <p class="text-xs text-gray-500 mt-1">Menunggu persetujuan admin</p>
             </div>

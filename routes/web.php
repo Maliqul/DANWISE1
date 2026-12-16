@@ -8,6 +8,8 @@ use App\Http\Controllers\Web\TokoController;
 use App\Http\Controllers\Web\BarangController;
 use App\Http\Controllers\Web\TransaksiController;
 use App\Http\Controllers\Web\KomunitasController;
+use App\Http\Controllers\Web\AdminChatController;
+use App\Http\Controllers\Web\CommunityChatController;
 use App\Http\Controllers\Web\Buyer\BuyerDashboardController;
 use App\Http\Controllers\Web\Buyer\BuyerTokoController;
 use App\Http\Controllers\Web\Buyer\BuyerProductController;
@@ -62,6 +64,11 @@ Route::prefix('dashboard')->name('dashboard.')->middleware(['auth', 'admin'])->g
     Route::post('komunitas/{userId}/approve', [KomunitasController::class, 'approve'])->name('komunitas.approve');
     Route::post('komunitas/{userId}/reject', [KomunitasController::class, 'reject'])->name('komunitas.reject');
     Route::resource('komunitas', KomunitasController::class);
+
+    // Pesan / Chat - Admin Pusat membalas chat dari Komunitas
+    Route::get('chat', [AdminChatController::class, 'index'])->name('chat.index');
+    Route::get('chat/{userId}', [AdminChatController::class, 'show'])->name('chat.show');
+    Route::post('chat/{userId}', [AdminChatController::class, 'send'])->name('chat.send');
 });
 
 use App\Http\Controllers\Web\CommunityDashboardController;
@@ -106,5 +113,10 @@ Route::prefix('komunitas')->name('komunitas.')->middleware(['auth', 'komunitas']
     Route::get('/product-monitoring', [CommunityDashboardController::class, 'productMonitoring'])->name('product_monitoring');
     Route::get('/help-center', [CommunityDashboardController::class, 'helpCenter'])->name('help_center');
     Route::post('/help-center', [CommunityDashboardController::class, 'sendChat'])->name('send_chat');
+
+    // Chat Komunitas <-> Seller binaannya
+    Route::get('/chat', [CommunityChatController::class, 'index'])->name('chat.index');
+    Route::get('/chat/{sellerId}', [CommunityChatController::class, 'show'])->name('chat.show');
+    Route::post('/chat/{sellerId}', [CommunityChatController::class, 'send'])->name('chat.send');
 });
 
