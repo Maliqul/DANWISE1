@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('chats', function (Blueprint $table) {
-            $table->string('image')->nullable()->after('message');
+            $table->string('image')->nullable()->after('pesan');
         });
     }
 
