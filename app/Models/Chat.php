@@ -7,13 +7,33 @@ use Illuminate\Support\Facades\Storage;
 
 class Chat extends Model
 {
+    /**
+     * Gabungan kolom dari kedua versi:
+     * - Versi lokal (web seller & Help Center komunitas->admin):
+     *   pengirim_id, penerima_id, pesan, lampiran, tipe_lampiran, dibaca
+     * - Versi remote (aplikasi Flutter pembeli):
+     *   sender_id, receiver_id, message, image, is_read
+     *
+     * Catatan: pada database LOKAL kolom yang benar-benar ada adalah versi
+     * Indonesia (sender_id/receiver_id/message/is_read sudah di-rename). Kolom
+     * Inggris tetap dicantumkan di $fillable agar kode remote yang memakainya
+     * tidak kena MassAssignmentException, tapi penulisan ke kolom tsb hanya
+     * berhasil bila kolomnya memang ada di DB.
+     */
     protected $fillable = [
+        // Versi lokal (Indonesia)
         'pengirim_id',
         'penerima_id',
         'pesan',
         'lampiran',
         'tipe_lampiran',
-        'dibaca'
+        'dibaca',
+        // Versi remote (Inggris)
+        'sender_id',
+        'receiver_id',
+        'message',
+        'image',
+        'is_read',
     ];
 
     /**
@@ -22,8 +42,24 @@ class Chat extends Model
     protected $appends = ['lampiran_url'];
 
     /**
-     * Relasi ke pengirim
+     * Relasi ke pengirim (sender).
      * KODINGAN INI UNTUK MENUNJUKKAN PENGIRIM PESAN CHAT
+     */
+    public function sender()
+    {
+        return $this->belongsTo(User::class, 'sender_id');
+    }
+
+    /**
+     * Relasi ke penerima (receiver).
+     */
+    public function receiver()
+    {
+        return $this->belongsTo(User::class, 'receiver_id');
+    }
+
+    /**
+     * Relasi ke pengirim (versi kolom Indonesia).
      */
     public function pengirim()
     {
@@ -31,8 +67,7 @@ class Chat extends Model
     }
 
     /**
-     * Relasi ke penerima
-     * KODINGAN INI UNTUK MENUNJUKKAN PENERIMA PESAN CHAT
+     * Relasi ke penerima (versi kolom Indonesia).
      */
     public function penerima()
     {
@@ -40,7 +75,7 @@ class Chat extends Model
     }
 
     /**
-     * Scope pesan yang belum dibaca oleh penerima tertentu
+     * Scope pesan yang belum dibaca oleh penerima tertentu.
      */
     public function scopeBelumDibaca($query, $penerimaId)
     {

@@ -14,6 +14,7 @@ class Toko extends Model
         'status_verifikasi',
         'latitude',
         'longitude',
+        'map_active',
         'komunitas_id',
         'qris_image'
     ];

@@ -55,12 +55,15 @@ Route::middleware(['auth:sanctum', 'approved'])->group(function () {
     Route::put('/profile', [ProfileController::class, 'update']);
     Route::post('/upload', [UploadController::class, 'store']);
 
-    // Chat mobile buyer <-> seller (dipakai aplikasi Flutter).
-    Route::get('/chat/conversations', [ChatMobileController::class, 'conversations']);
+    // Chat aplikasi Flutter PEMBELI (versi remote 55fb7a9) — URL & respons
+    // dipertahankan persis, dilayani oleh ChatController.
+    Route::get('/chat/conversations', [ChatController::class, 'conversations']);
+    Route::get('/chat/messages', [ChatController::class, 'messages']);
+    Route::post('/chat/send', [ChatController::class, 'send']);
+    Route::put('/chat/read', [ChatController::class, 'read']);
+
+    // Endpoint khusus lokal (tidak ada di remote): pencarian user untuk mulai chat.
     Route::get('/chat/users', [ChatMobileController::class, 'searchUsers']);
-    Route::get('/chat/messages', [ChatMobileController::class, 'messages']);
-    Route::post('/chat/send', [ChatMobileController::class, 'send']);
-    Route::put('/chat/read', [ChatMobileController::class, 'read']);
 });
 
 // ============================================
@@ -128,7 +131,7 @@ Route::middleware(['auth:sanctum', 'approved'])->prefix('seller')->group(functio
     Route::get('/chat', [ChatController::class, 'index']);
     Route::get('/chat/contacts', [ChatController::class, 'contacts']);
     Route::get('/chat/{userId}', [ChatController::class, 'show']);
-    Route::post('/chat/{userId}', [ChatController::class, 'send']);
+    Route::post('/chat/{userId}', [ChatController::class, 'sendToContact']);
 });
 
 // ============================================

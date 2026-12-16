@@ -52,6 +52,23 @@ class ProfileController extends Controller
 
         $user->update($updateData);
 
+        if ($user->isSeller()) {
+            $tokoData = [];
+            if ($request->has('map_active')) {
+                $tokoData['map_active'] = (int)$request->map_active;
+            }
+            if ($request->has('latitude')) {
+                $tokoData['latitude'] = $request->latitude;
+            }
+            if ($request->has('longitude')) {
+                $tokoData['longitude'] = $request->longitude;
+            }
+            
+            if (!empty($tokoData) && $user->toko) {
+                $user->toko->update($tokoData);
+            }
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'Profil berhasil diperbarui',

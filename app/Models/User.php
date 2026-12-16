@@ -31,7 +31,7 @@ class User extends Authenticatable
      * Dibutuhkan agar response API konsisten untuk client mobile (Flutter),
      * terlepas dari role user: seller mengambil dari relasi toko pertamanya.
      */
-    protected $appends = ['store_name', 'qris_image'];
+    protected $appends = ['store_name', 'qris_image', 'map_active', 'latitude', 'longitude'];
 
     // ===================================
     // RELASI
@@ -170,6 +170,30 @@ class User extends Authenticatable
     {
         $path = $this->toko?->qris_image;
         return $path ? \Illuminate\Support\Facades\Storage::disk('public')->url($path) : null;
+    }
+
+    /**
+     * Status keaktifan peta (khusus seller).
+     */
+    public function getMapActiveAttribute(): int
+    {
+        return $this->toko ? (int)$this->toko->map_active : 1;
+    }
+
+    /**
+     * Latitude toko (khusus seller).
+     */
+    public function getLatitudeAttribute(): ?float
+    {
+        return $this->toko && !is_null($this->toko->latitude) ? (float)$this->toko->latitude : null;
+    }
+
+    /**
+     * Longitude toko (khusus seller).
+     */
+    public function getLongitudeAttribute(): ?float
+    {
+        return $this->toko && !is_null($this->toko->longitude) ? (float)$this->toko->longitude : null;
     }
 
     /**
